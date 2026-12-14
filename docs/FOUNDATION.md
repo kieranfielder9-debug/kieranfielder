@@ -133,7 +133,7 @@ Statuses: **Idea → Next → Doing → Done**. *Blocked* is a flag, not a statu
 
 **Guardrails**
 - Unlinked tasks are counted in the top bar (a nudge, never a block).
-- Deleting a goal or outcome never deletes tasks. They become "No why yet", so work is never silently lost.
+- Deleting a goal also deletes its outcomes, but never tasks. Tasks become "No why yet", so work is never silently lost.
 - Three levels only: Goal → Outcome → Task.
 - Delete asks once and says what it will affect.
 
@@ -173,8 +173,8 @@ feedback pipeline · roadmap, sprints and capacity · launch checklists for non-
 | Step | What | Status |
 |---|---|---|
 | 1 | Foundation: this doc | ✅ Approved |
-| 2 | Skeleton: server, data file, page shell, smoke test | In review |
-| 3 | The Thread: add, edit, delete goals, outcomes and tasks; tree view; "No why yet" flag | |
+| 2 | Skeleton: server, data file, page shell, smoke test | ✅ Approved |
+| 3 | The Thread: add, edit, delete goals, outcomes and tasks; tree view; "No why yet" flag | In review |
 | 4 | Live impact: health rollup, impact message, highlight | |
 | 5 | Two modes: Outcome / Output switch | |
 | 6 | Polish: example data, clear-example button, README | |
