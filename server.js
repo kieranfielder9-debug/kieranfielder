@@ -33,12 +33,10 @@ class HttpError extends Error {
 
 let db;
 
-function emptyDb() {
-  return { goals: [], outcomes: [], tasks: [] };
-}
-
 function loadDb() {
-  if (!fs.existsSync(DB_FILE)) writeDb(emptyDb()); // first run: make file so you see where data live
+  // first run: no file yet. fill in the example, so the app makes sense on minute one
+  // and you can see where data lives. stop the app and delete the file to get it back.
+  if (!fs.existsSync(DB_FILE)) writeDb(exampleDb(localToday()));
   try {
     return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
   } catch (err) {
@@ -178,6 +176,72 @@ function unlinkTasks(outcomeIds) {
 }
 
 // ---------------------------------------------------------------------------
+// the example (first run only)
+//
+// a brand-new install opens on a small worked example, so the app makes sense
+// on minute one. one task is blocked, so live impact shows straight away, and
+// one has no why, so the nudge shows too.
+//
+// example things have ids that start with "example-". that is how we find them
+// to clear them. an id never changes, so there is no extra flag to keep in step.
+// ---------------------------------------------------------------------------
+
+const isExample = (thing) => thing.id.startsWith('example-');
+
+const hasExample = () => ['goals', 'outcomes', 'tasks'].some((kind) => db[kind].some(isExample));
+
+function exampleDb(today) {
+  const goal = 'example-goal';
+  const checkout = 'example-outcome-1';
+  const lapsed = 'example-outcome-2';
+  const inDays = (n) => addDays(today, n); // due dates count from today, so nothing starts out late
+  const task = (n, title, outcomeId, status, more) =>
+    ({ id: `example-task-${n}`, title, outcomeId, status, blocked: false, due: null, owner: '', ...more });
+
+  return {
+    goals: [{
+      id: goal,
+      title: 'Grow repeat orders',
+      why: 'Most customers order once and never come back. Winning a second order costs far less than finding a new customer.',
+    }],
+    outcomes: [
+      { id: checkout, title: 'Faster checkout', goalId: goal },
+      { id: lapsed, title: 'Lapsed customers come back', goalId: goal },
+    ],
+    tasks: [
+      task(1, 'Speed up the payment page', checkout, 'Done', { owner: 'Priya' }),
+      task(2, 'Remove the account step', checkout, 'Doing', { owner: 'Sam', due: inDays(4), blocked: true }),
+      task(3, 'One-tap pay with saved cards', checkout, 'Next', { owner: 'Priya', due: inDays(14) }),
+      task(4, 'Test checkout on older phones', checkout, 'Idea'),
+      task(5, 'Pick who counts as lapsed', lapsed, 'Done', { owner: 'Ali (Data)' }),
+      task(6, 'Win-back email series', lapsed, 'Doing', { owner: 'Jo (Marketing)', due: inDays(7) }),
+      task(7, 'Free delivery on the next order', lapsed, 'Next', { owner: 'Jo (Marketing)', due: inDays(21) }),
+      task(8, 'Refresh the settings page icons', null, 'Idea', { owner: 'Sam' }),
+    ],
+  };
+}
+
+// "clear example": every example thing goes, even ones you changed.
+// same guardrail as deleting by hand: outcomes go with their goal,
+// and your own tasks are never deleted. they just lose their why.
+function clearExample() {
+  const goalIds = db.goals.filter(isExample).map((g) => g.id);
+  const outcomeIds = db.outcomes.filter((o) => isExample(o) || goalIds.includes(o.goalId)).map((o) => o.id);
+  db.goals = db.goals.filter((g) => !goalIds.includes(g.id));
+  db.outcomes = db.outcomes.filter((o) => !outcomeIds.includes(o.id));
+  db.tasks = db.tasks.filter((t) => !isExample(t));
+  unlinkTasks(outcomeIds);
+  save();
+}
+
+// "2026-12-14" + 4 → "2026-12-18". done in utc, so a clock change can't shift the day.
+function addDays(date, days) {
+  const d = new Date(date + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// ---------------------------------------------------------------------------
 // live impact (F2)
 //
 // risk is worked out fresh from the data every time. never saved, so never stale.
@@ -281,9 +345,15 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true });
   }
 
-  // whole db in one go, plus who is at risk. small data, one request, no waiting. grug happy.
+  // whole db in one go, plus who is at risk and whether the example is still here.
+  // small data, one request, no waiting. grug happy.
   if (req.method === 'GET' && pathname === '/api/data') {
-    return sendJson(res, 200, { ...db, risk: risk(localToday()) });
+    return sendJson(res, 200, { ...db, risk: risk(localToday()), example: hasExample() });
+  }
+
+  // clear the example. answers with its impact, like every other change.
+  if (req.method === 'DELETE' && pathname === '/api/example') {
+    return sendJson(res, 200, change(clearExample));
   }
 
   // /api/goals   /api/outcomes/<id>   /api/tasks/<id>   ...

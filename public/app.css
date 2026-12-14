@@ -294,6 +294,24 @@ button, input, select { font: inherit; color: inherit; }
 
 .hint { margin: -16px 0 12px; font-size: 14px; color: var(--muted); }
 
+/* ---- the example (first run only) ---- */
+
+/* a quiet grey note on top. it explains, it doesn't shout. */
+.example-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 32px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+
+.example-bar p { flex: 1 1 360px; margin: 0; }
+
 /* ---- the two modes (F3) ---- */
 
 .modes { margin-bottom: 40px; }

@@ -9,10 +9,16 @@ const os = require('node:os');
 const path = require('node:path');
 const { once } = require('node:events');
 
-function useTestServer() {
+// words the UI must never use (rule E6). the list lives in docs/FOUNDATION.md §7.
+const BANNED = /\b(ticket|story points|velocity|swimlane|epic|synergy|leverage|jql|backlog grooming)\b/i;
+
+// most tests want a blank workspace, so they get an empty data file.
+// firstRun: true starts with no file at all, like a brand-new install (which fills in the example).
+function useTestServer({ firstRun = false } = {}) {
   // throwaway data file, so tests never touch real data
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'throughline-test-'));
   process.env.DB_FILE = path.join(tmpDir, 'db.json');
+  if (!firstRun) fs.writeFileSync(process.env.DB_FILE, JSON.stringify({ goals: [], outcomes: [], tasks: [] }));
   process.env.QUIET = '1';
   const { start } = require('../server.js');
 
@@ -56,4 +62,4 @@ function useTestServer() {
   return t;
 }
 
-module.exports = { useTestServer };
+module.exports = { useTestServer, BANNED };

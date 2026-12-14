@@ -17,7 +17,7 @@ const MODES = {
 };
 const MODE_KEY = 'throughline-mode';
 
-let data = { goals: [], outcomes: [], tasks: [], risk: { tasks: {}, outcomes: {}, goals: {} } };
+let data = { goals: [], outcomes: [], tasks: [], risk: { tasks: {}, outcomes: {}, goals: {} }, example: false };
 
 // mode: which lens you're looking through.
 // open: which form is open, as one string: 'add-goal', 'edit-task:<id>', 'add-outcome:<goalId>' ...
@@ -112,7 +112,9 @@ function render() {
 function page() {
   // nothing at all yet: just the welcome. no lenses to switch between.
   if (data.goals.length === 0 && data.tasks.length === 0) return outcomeView();
-  return [modeSwitch(), ...(ui.mode === 'output' ? outputView() : outcomeView())];
+  const parts = [modeSwitch(), ...(ui.mode === 'output' ? outputView() : outcomeView())];
+  if (data.example) parts.unshift(exampleBar()); // first run: say it's an example, and how to clear it
+  return parts;
 }
 
 function modeSwitch() {
@@ -124,6 +126,30 @@ function modeSwitch() {
         onclick: () => setMode(mode),
       }, label))),
     h('h1', { class: 'question' }, MODES[ui.mode].question));
+}
+
+// ---------------------------------------------------------------------------
+// the example (first run only): what it is, one thing to try, and the way out
+// ---------------------------------------------------------------------------
+
+function exampleBar() {
+  // the tip always points at something you can do right now
+  const anyBlocked = Object.values(data.risk.tasks).includes('blocked');
+  const tip = anyBlocked
+    ? 'Try it: open a blocked task, untick Blocked and save. Watch its goal go back on track.'
+    : 'Try it: open a task, tick Blocked and save. Watch what it puts at risk.';
+
+  return h('div', { class: 'example-bar' },
+    h('p', {}, h('strong', {}, 'This is an example.'), ' ', tip),
+    h('button', { class: 'btn-quiet', onclick: clearExample }, 'Clear example'));
+}
+
+// guardrail: asks once, like every delete. only example things go.
+function clearExample() {
+  reallyDelete('/api/example',
+    'Clear the example?',
+    'Its goal, outcomes and tasks will be deleted, even if you changed them.',
+    'Your own goals and tasks stay.');
 }
 
 // ---------------------------------------------------------------------------

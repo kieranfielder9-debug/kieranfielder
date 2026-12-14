@@ -5,7 +5,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { useTestServer } = require('./helpers');
+const { useTestServer, BANNED } = require('./helpers');
 
 const t = useTestServer();
 const ROOT = path.join(__dirname, '..');
@@ -29,13 +29,12 @@ test('health check says ok', async () => {
   assert.deepEqual(await res.json(), { ok: true });
 });
 
-test('first run makes an empty data file, and the api serves it', async () => {
+test('the api serves the data file, plus what it works out fresh', async () => {
   const onDisk = JSON.parse(fs.readFileSync(t.dbFile, 'utf8'));
-  assert.deepEqual(onDisk, { goals: [], outcomes: [], tasks: [] });
-
-  const { risk, ...data } = await t.getData();
+  const { risk, example, ...data } = await t.getData();
   assert.deepEqual(data, onDisk);
   assert.deepEqual(risk, { tasks: {}, outcomes: {}, goals: {} }); // worked out, never saved
+  assert.equal(example, false);
 });
 
 test('missing things are 404, not a crash', async () => {
@@ -60,10 +59,9 @@ test('E3 low lag: every call under 100 ms', async () => {
 });
 
 test('E6 plain language: no banned words in the UI', () => {
-  const banned = /\b(ticket|story points|velocity|swimlane|epic|synergy|leverage|jql|backlog grooming)\b/i;
   for (const file of fs.readdirSync(path.join(ROOT, 'public'))) {
     const text = fs.readFileSync(path.join(ROOT, 'public', file), 'utf8');
-    assert.doesNotMatch(text, banned, `banned word in public/${file}`);
+    assert.doesNotMatch(text, BANNED, `banned word in public/${file}`);
   }
 });
 
