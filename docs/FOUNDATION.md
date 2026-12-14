@@ -96,7 +96,7 @@ Statuses: **Idea → Next → Doing → Done**. *Blocked* is a flag, not a statu
 | E2 | **Impact is live.** | Block a task → the same save response names the outcome and goal now at risk, and the UI highlights them. |
 | E3 | **Low lag.** Every API call < 100 ms locally. | Smoke test times calls and fails over 100 ms. |
 | E4 | **No forced workflow.** Any status can move to any status. | API accepts every move. Nothing is blocked, only nudged. |
-| E5 | **Context without clutter.** A card shows ≤ 5 things. | A card has at most 5 visible fields. |
+| E5 | **Context without clutter.** A row or card shows ≤ 5 things. | Browser check counts the visible fields on every row and card. |
 | E6 | **Plain language.** No jargon. | Test scans the UI files for banned words (§7). |
 | E7 | **One truth, two lenses.** Both modes draw from the same data. | Switching mode makes zero network requests. |
 | E8 | **Low maintenance.** Zero dependencies, one process, one data file, no build step. | `package.json` has no dependencies; `npm start` is the only command. |
@@ -127,6 +127,7 @@ Statuses: **Idea → Next → Doing → Done**. *Blocked* is a flag, not a statu
 - Recovery message: *"Back on track: Faster checkout → Grow repeat orders."*
 - Badges: *At risk · 1 blocked, 2 late* · *On track* · *No tasks yet*
 - Mode labels: **Outcome mode** — *Are we moving the needle?* · **Output mode** — *Are we shipping?*
+- Empty board: *"No tasks yet. Add them in Outcome mode, under the outcome they serve."*
 
 ---
 
@@ -134,7 +135,7 @@ Statuses: **Idea → Next → Doing → Done**. *Blocked* is a flag, not a statu
 
 **Defaults (useful on minute one)**
 - Example workspace on first run: 1 goal, 2 outcomes, 8 tasks, one of them blocked so Live impact shows straight away. One click clears it.
-- Opens in Outcome mode.
+- Opens in Outcome mode the first time. After that, opens in the mode you last used (remembered on this device only).
 - New tasks start as *Idea*, not blocked, no due date.
 
 **Guardrails**
@@ -181,6 +182,6 @@ feedback pipeline · roadmap, sprints and capacity · launch checklists for non-
 | 1 | Foundation: this doc | ✅ Approved |
 | 2 | Skeleton: server, data file, page shell, smoke test | ✅ Approved |
 | 3 | The Thread: add, edit, delete goals, outcomes and tasks; tree view; "No why yet" flag | ✅ Approved |
-| 4 | Live impact: risk rollup, impact message, highlight | In review |
-| 5 | Two modes: Outcome / Output switch | |
+| 4 | Live impact: risk rollup, impact message, highlight | ✅ Approved |
+| 5 | Two modes: Outcome / Output switch | In review |
 | 6 | Polish: example data, clear-example button, README | |

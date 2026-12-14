@@ -10,11 +10,19 @@
 const STATUSES = ['Idea', 'Next', 'Doing', 'Done'];
 const TAGS = { blocked: 'Blocked', late: 'Late' };
 
+// two lenses on the same data (F3). switching only redraws: no network (rule E7).
+const MODES = {
+  outcome: { label: 'Outcome mode', question: 'Are we moving the needle?' },
+  output: { label: 'Output mode', question: 'Are we shipping?' },
+};
+const MODE_KEY = 'throughline-mode';
+
 let data = { goals: [], outcomes: [], tasks: [], risk: { tasks: {}, outcomes: {}, goals: {} } };
 
-// which form is open, as one string: 'add-goal', 'edit-task:<id>', 'add-outcome:<goalId>' ...
+// mode: which lens you're looking through.
+// open: which form is open, as one string: 'add-goal', 'edit-task:<id>', 'add-outcome:<goalId>' ...
 // only one form open at a time. simple to think about.
-const ui = { open: null, focus: false };
+const ui = { mode: rememberedMode(), open: null, focus: false };
 
 // ---------------------------------------------------------------------------
 // talking to the server
@@ -63,6 +71,13 @@ function closeForm() {
   render();
 }
 
+function setMode(mode) {
+  ui.mode = mode;
+  ui.open = null;
+  rememberMode(mode);
+  render();
+}
+
 // ---------------------------------------------------------------------------
 // finding things
 // ---------------------------------------------------------------------------
@@ -95,18 +110,37 @@ function render() {
 }
 
 function page() {
-  const parts = [];
-  const addingGoal = ui.open === 'add-goal';
+  // nothing at all yet: just the welcome. no lenses to switch between.
+  if (data.goals.length === 0 && data.tasks.length === 0) return outcomeView();
+  return [modeSwitch(), ...(ui.mode === 'output' ? outputView() : outcomeView())];
+}
 
-  if (data.goals.length === 0 && !addingGoal) {
+function modeSwitch() {
+  return h('div', { class: 'modes' },
+    h('div', { class: 'switch', role: 'group', 'aria-label': 'Choose a view' },
+      ...Object.entries(MODES).map(([mode, { label }]) => h('button', {
+        class: 'switch-option',
+        'aria-pressed': String(ui.mode === mode),
+        onclick: () => setMode(mode),
+      }, label))),
+    h('h1', { class: 'question' }, MODES[ui.mode].question));
+}
+
+// ---------------------------------------------------------------------------
+// outcome mode: goal → outcome → task. are we moving the needle?
+// ---------------------------------------------------------------------------
+
+function outcomeView() {
+  const parts = [];
+
+  if (data.goals.length === 0 && ui.open !== 'add-goal') {
     parts.push(h('section', { class: 'empty' },
-      h('h1', {}, 'No goals yet.'),
+      h('h2', {}, 'No goals yet.'),
       h('p', {}, 'Start with one sentence: what should be true in 3 months?'),
       h('button', { class: 'btn', onclick: () => openForm('add-goal') }, 'Add your first goal')));
   } else {
-    parts.push(h('h2', { class: 'kicker' }, 'Goals'));
     parts.push(...data.goals.map(goalBlock));
-    parts.push(addingGoal
+    parts.push(ui.open === 'add-goal'
       ? goalForm({})
       : h('button', { class: 'add', onclick: () => openForm('add-goal') }, '+ Add goal'));
   }
@@ -165,7 +199,7 @@ function outcomeBlock(outcome) {
 }
 
 // "At risk · 1 blocked, 2 late", "On track", or "No tasks yet".
-// data-id lets showImpact() find it and flash it.
+// data-id lets showImpact() and showOutcome() find it.
 function riskBadge(id, counts, taskCount) {
   if (isAtRisk(counts)) {
     const why = [
@@ -183,16 +217,84 @@ function taskRow(task) {
   const risk = data.risk.tasks[task.id] || 'ok'; // done | blocked | late | ok
 
   return h('div', { class: `task ${risk}` },
-    h('select', {
-      class: 'status',
-      'aria-label': 'Status',
-      value: task.status,
-      onchange: (e) => act(() => api(`/api/tasks/${task.id}`, 'PATCH', { status: e.target.value })),
-    }, ...STATUSES.map((s) => h('option', { value: s }, s))),
+    statusPicker(task),
     h('button', { class: 'task-title', onclick: () => openForm(`edit-task:${task.id}`) }, task.title),
     h('span', { class: 'meta' }, task.owner),
     h('span', { class: risk === 'late' ? 'meta late' : 'meta' }, task.due ? `Due ${niceDate(task.due)}` : ''),
     TAGS[risk] ? h('span', { class: `tag ${risk}` }, TAGS[risk]) : h('span'));
+}
+
+// ---------------------------------------------------------------------------
+// output mode: one column per status. are we shipping?
+// ---------------------------------------------------------------------------
+
+function outputView() {
+  const parts = [];
+  if (data.tasks.length === 0) {
+    parts.push(h('p', { class: 'muted' }, 'No tasks yet. Add them in Outcome mode, under the outcome they serve.'));
+  }
+  parts.push(h('div', { class: 'board' }, ...STATUSES.map((status) => {
+    const tasks = data.tasks.filter((t) => t.status === status);
+    return h('section', { class: 'column', 'aria-label': status },
+      h('h2', { class: 'kicker column-head' }, `${status} · ${tasks.length}`),
+      ...tasks.map(card));
+  })));
+  return parts;
+}
+
+// a card shows 5 things, no more (rule E5): title, why, status, who · when, and one tag.
+function card(task) {
+  if (ui.open === `edit-task:${task.id}`) return taskForm(task);
+  const risk = data.risk.tasks[task.id] || 'ok';
+
+  // same shape every time, so the eye knows where to look: title, why, who · when, then status ... tag
+  return h('article', { class: `card ${risk}` },
+    h('button', { class: 'card-title', onclick: () => openForm(`edit-task:${task.id}`) }, task.title),
+    whyLink(task),
+    byline(task, risk),
+    h('div', { class: 'card-foot' },
+      statusPicker(task),
+      TAGS[risk] ? h('span', { class: `tag ${risk}` }, TAGS[risk]) : null));
+}
+
+// the card's why: "Faster checkout → Grow repeat orders".
+// click it to pull the thread: jump up to that outcome in outcome mode.
+function whyLink(task) {
+  const outcome = data.outcomes.find((o) => o.id === task.outcomeId);
+  if (!outcome) return h('span', { class: 'card-why missing' }, 'No why yet');
+  const goal = data.goals.find((g) => g.id === outcome.goalId);
+  return h('button', {
+    class: 'card-why',
+    title: 'Show it in Outcome mode',
+    onclick: () => showOutcome(outcome.id),
+  }, goal ? `${outcome.title} → ${goal.title}` : outcome.title);
+}
+
+function showOutcome(outcomeId) {
+  setMode('outcome');
+  const head = document.querySelector(`[data-id="${outcomeId}"]`)?.closest('.outcome-head');
+  if (!head) return;
+  head.scrollIntoView({ block: 'center' });
+  head.classList.add('flash-why');
+}
+
+// "Sam · Due 18 Dec": who and when, as one line. the date turns amber when late.
+function byline(task, risk) {
+  if (!task.owner && !task.due) return null;
+  return h('span', { class: 'meta' },
+    task.owner,
+    task.owner && task.due ? ' · ' : '',
+    task.due ? h('span', { class: risk === 'late' ? 'late' : '' }, `Due ${niceDate(task.due)}`) : '');
+}
+
+// change status right where the task is. any status to any status (rule E4).
+function statusPicker(task) {
+  return h('select', {
+    class: 'status',
+    'aria-label': 'Status',
+    value: task.status,
+    onchange: (e) => act(() => api(`/api/tasks/${task.id}`, 'PATCH', { status: e.target.value })),
+  }, ...STATUSES.map((s) => h('option', { value: s }, s)));
 }
 
 // ---------------------------------------------------------------------------
@@ -381,6 +483,7 @@ function chain(items) {
   return [titles('outcomes'), titles('goals')].filter(Boolean).join(' → ');
 }
 
+// in output mode there are no badges to flash. the message still says it all.
 function flash(id, className) {
   document.querySelector(`[data-id="${id}"]`)?.classList.add(className);
 }
@@ -426,6 +529,24 @@ function hideToast() {
 // little helpers
 // ---------------------------------------------------------------------------
 
+// remember the lens you last used, on this device.
+// storage switched off? then we just don't remember. no drama.
+function rememberedMode() {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'output' ? 'output' : 'outcome';
+  } catch {
+    return 'outcome';
+  }
+}
+
+function rememberMode(mode) {
+  try {
+    localStorage.setItem(MODE_KEY, mode);
+  } catch {
+    // storage is off. fine.
+  }
+}
+
 // make an element: h('p', { class: 'x' }, 'hello') → <p class="x">hello</p>
 // text always goes in as text, never as html, so nobody can sneak a script in.
 function h(tag, props, ...children) {
@@ -455,6 +576,13 @@ function niceDate(iso) {
 // ---------------------------------------------------------------------------
 // go
 // ---------------------------------------------------------------------------
+
+// the "no why yet" list lives in outcome mode, so the nudge takes you there
+document.getElementById('nudge').addEventListener('click', (e) => {
+  e.preventDefault();
+  if (ui.mode !== 'outcome') setMode('outcome');
+  document.getElementById('no-why')?.scrollIntoView();
+});
 
 api('/api/data')
   .then((result) => {
