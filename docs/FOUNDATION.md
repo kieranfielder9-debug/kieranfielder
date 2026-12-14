@@ -1,4 +1,4 @@
-# Throughline — Foundation (Step 1 of 10)
+# Throughline — Foundation
 
 > Working name: **Throughline**. One line from *why* to *how*.
 
@@ -6,27 +6,43 @@ This doc is the rulebook. Code that breaks a rule here is wrong code, even if it
 
 ---
 
-## 1. The audience, competitors and problem
+## 0. The one thing
+
+**Core function: every piece of work shows its *why*.**
+
+Three features. No more until real users ask.
+
+| # | Feature | What it does | Question it answers |
+|---|---|---|---|
+| F1 | **The Thread** | A Goal → Outcome → Task tree. Every task picks the outcome it serves. Tasks with no link are flagged "No why yet". | *Why are we doing this?* |
+| F2 | **Live impact** | Mark a task blocked, or let it pass its due date, and its outcome and goal turn *At risk* at once. The app says what got hurt. | *If this slips, what breaks?* |
+| F3 | **Two modes** | **Outcome mode** groups work by goal: *are we moving the needle?* **Output mode** groups work by status: *are we shipping?* Same data, two lenses. | *How do I want to see it?* |
+
+Everything else is parked (§10).
+
+---
+
+## 1. Audience, competitors and problem
 
 **Audience**
-- Small-to-mid product teams (5–80 people) where product, engineering, design, marketing, sales and support all touch a launch.
-- Primary buyer: Head of Product / founder. Daily users: PMs, eng leads, plus non-technical teammates (marketing, ops, support).
+- Product teams of 5–80 people where product, engineering, design and go-to-market all touch the work.
+- Buyer: Head of Product or founder. Daily users: PMs and engineering leads, plus non-technical teammates.
 
 **Problem**
 > "Teams are looking for a single source of truth that connects strategic *why* to execution *how* without forcing either discipline into a rigid workflow."
 
-Today, strategy lives in docs/slides, roadmaps live in one tool, tickets live in another, feedback lives in a fourth, and the launch checklist lives in a spreadsheet. Nothing is connected, so nobody can answer: *"If this slips, what goal is hurt, and who else has to move?"*
+Strategy lives in docs and slides. Work lives in a tracker. Nothing joins them, so nobody can answer: *"If this slips, which goal is hurt?"*
 
 **Competitors (and the gap)**
 
 | Tool type | Good at | Broken for us |
 |---|---|---|
-| Heavy issue trackers | Engineering *how* | Rigid workflow, siloed from strategy, non-engineers hate it |
-| Roadmap / product-strategy tools | Strategic *why* | Disconnected from real execution, goes stale |
-| All-in-one docs/wiki workspaces | Flexible | Everything is custom = high maintenance, no structure, no impact analysis |
-| Lightweight kanban boards | Simple | No strategy layer, no feedback pipeline, no roadmap constraints |
+| Heavy issue trackers | Engineering *how* | Rigid workflow, cut off from strategy, non-engineers avoid it |
+| Roadmap / strategy tools | Strategic *why* | Not tied to real work, goes stale |
+| All-in-one docs workspaces | Flexible | You build everything yourself: no structure, no impact |
+| Simple kanban boards | Easy | No *why* at all |
 
-**Gap we own:** the *link* between them — goal → outcome → epic → task — kept live, with impact shown automatically.
+**Gap we own:** the live link goal → outcome → task, and the warning that travels up it when something slips.
 
 ---
 
@@ -34,118 +50,131 @@ Today, strategy lives in docs/slides, roadmaps live in one tool, tickets live in
 
 > Every piece of work deserves to know why it matters.
 
-We exist so that the person shipping a button and the person setting the strategy are looking at the same thread. Less status-chasing, less "why are we building this?", more time making things people want.
+We exist so the person shipping a button and the person setting the strategy are looking at the same thread. Less status-chasing, less "why are we building this?", more time making things people want.
 
 ---
 
 ## 3. POV — What is broken in the market? *(confrontational, comparative)*
 
-- **Trackers track tickets, not reasons.** They can tell you a task is "In Progress". They can't tell you which goal dies if it's late.
-- **Roadmap tools are slide decks with extra steps.** Beautiful on Monday, fiction by Friday.
-- **"All-in-one" usually means "all-on-you".** Endlessly configurable workspaces hand you a box of Lego and call it a house.
-- **Non-engineers are second-class citizens.** Marketing gets a guest seat and a spreadsheet.
-- **Feedback goes to die in a channel.** Nobody groups it, scores it, or turns it into work.
+- **Trackers track tickets, not reasons.** They know a task is "In Progress". They can't tell you which goal dies if it's late. → *The Thread, Live impact*
+- **Roadmap tools are slide decks with extra steps.** Beautiful on Monday, fiction by Friday. → *Live impact*
+- **"All-in-one" usually means "all-on-you".** A box of Lego is not a house. → *Three features, zero setup*
+- **One view is forced on everyone.** Leaders want progress toward goals; makers want what's next. Someone always loses. → *Two modes*
 
-We are not another tracker. We are the thread through all of it.
+We are not another tracker. We are the thread through it.
 
 ---
 
-## 4. Engineering Rules — How must the app behave? *(directive, testable)*
+## 4. Data model
 
-Each rule has a check. If the check fails, the build is wrong.
+Three things. Three levels. No sub-tasks.
+
+| Thing | Fields |
+|---|---|
+| **Goal** | title, why (one sentence) |
+| **Outcome** | title, goal |
+| **Task** | title, outcome (can be empty), status, blocked (yes/no), due date (optional), owner (optional) |
+
+Statuses: **Idea → Next → Doing → Done**. *Blocked* is a flag, not a status, so a task can be *Doing* and *Blocked* at once.
+
+**Health (F2)** is worked out fresh every time, never saved:
+- A task is **Blocked** (red) if flagged, **Late** (amber) if past its due date and not Done, otherwise fine.
+- An outcome is **At risk** (amber) if any of its tasks is Blocked or Late, otherwise **On track**.
+- A goal is **At risk** if any of its outcomes is At risk, otherwise **On track**.
+- The At risk badge says why: *"1 blocked, 2 late"*.
+
+---
+
+## 5. Engineering Rules — How must the app behave? *(directive, testable)*
 
 | # | Rule | Test |
 |---|---|---|
-| E1 | **Every work item links up to a why.** Tasks → Epic → Outcome → Goal. Orphans are allowed but flagged. | Creating a task with no parent shows an "unlinked" badge; orphan count visible on Home. |
-| E2 | **Impact is live.** Changing a date/status recomputes affected items immediately. | Slip an epic by 1 sprint → impact panel lists affected outcomes, goals, launches in the same response. |
-| E3 | **Low lag.** Any UI action returns in < 100 ms locally. | Smoke test times every API call; fails if > 100 ms on seed data. |
-| E4 | **No forced workflow.** Statuses are a short default list; teams can rename/add. Nothing blocks a move. | Any status → any status is allowed via API. |
-| E5 | **Context without clutter.** Default views show ≤ 7 fields per card. Extra fields are one click away. | Card render has ≤ 7 visible fields. |
-| E6 | **Non-technical first.** No markdown required, no IDs to remember, plain-English labels. | No UI label contains jargon from the banned list (see Copy). |
-| E7 | **Non-siloed.** One data store; every role views the same items through a different lens. | All role views read from the same `/api/items` endpoint. |
-| E8 | **Low maintenance.** Zero runtime dependencies. One process. One data file. | `package.json` has no `dependencies`. `npm start` is the only command. |
-| E9 | **Permission is simple.** Three roles: Admin, Editor, Viewer. | Viewer write attempt → 403. |
-| E10 | **Out-of-the-box integrations.** Webhook out + JSON/CSV in/out work with no setup. | Export → import round-trip produces identical data. |
+| E1 | **Every task links up to a why.** | A task with no outcome shows "No why yet"; the count shows in the top bar. |
+| E2 | **Impact is live.** | Block a task → the same save response names the outcome and goal now at risk, and the UI highlights them. |
+| E3 | **Low lag.** Every API call < 100 ms locally. | Smoke test times calls and fails over 100 ms. |
+| E4 | **No forced workflow.** Any status can move to any status. | API accepts every move. Nothing is blocked, only nudged. |
+| E5 | **Context without clutter.** A card shows ≤ 5 things. | A card has at most 5 visible fields. |
+| E6 | **Plain language.** No jargon. | Test scans the UI files for banned words (§7). |
+| E7 | **One truth, two lenses.** Both modes draw from the same data. | Switching mode makes zero network requests. |
+| E8 | **Low maintenance.** Zero dependencies, one process, one data file, no build step. | `package.json` has no dependencies; `npm start` is the only command. |
 
 ---
 
-## 5. Design Tradition
+## 6. Design Tradition
 
-**Swiss / International Typographic Style meets calm software.**
-- Grid, whitespace, one typeface (system UI stack), strong hierarchy through size and weight, not colour.
-- Colour is *meaning*, never decoration: one accent (ink blue) for "why", neutral greys for "how", amber = at risk, red = blocked, green = done.
-- Flat. No gradients, no shadows beyond a 1px border. Motion only to show cause → effect (impact highlight).
-- Density toggle (Comfortable / Compact) is the only visual setting by default.
-
-**Modular interfaces per phase & role**
-Phases: **Discover** (feedback) → **Decide** (goals/outcomes) → **Plan** (roadmap) → **Build** (sprint board) → **Launch** (cross-team checklists).
-Each phase is a module (tab). Each role gets a default landing module and a default lens; any user can open any module.
+**Swiss / International Typographic Style, calm software.**
+- Grid, whitespace, flush-left text, one typeface (the system font). Hierarchy from size and weight, not colour.
+- Colour means something or it isn't used: **blue = why** (goals, outcomes, links), **amber = at risk / late**, **red = blocked**, **green = done**, greys for everything else.
+- Flat: 1px borders, no shadows, no gradients. Motion only to show cause → effect (the impact highlight).
+- One screen. A mode switch at the top, not a maze of tabs.
 
 ---
 
-## 6. Copy
+## 7. Copy
 
-**Voice:** plain, warm, short. Speaks like a sharp colleague, not a consultant.
+**Voice:** plain, warm, short. A sharp colleague, not a consultant.
 
-- Use: *Goal, Outcome, Epic, Task, Launch, Feedback, At risk, Blocked, Why this matters*
-- Banned in UI (E6): *synergy, leverage, ticket, story points, velocity, swimlane, JQL, backlog grooming*
-- Empty states tell you the next action: *"No goals yet. Start with one sentence: what should be true in 3 months?"*
-- Errors say what happened and what to do: *"Couldn't save — you're a Viewer. Ask an Admin for edit access."*
-- Dual-mode labels: **Outcome mode** — "Are we moving the needle?" / **Output mode** — "Are we shipping?"
+- Words we use: *Goal, Outcome, Task, Why, On track, At risk, Late, Blocked, Done*
+- Banned in the UI (E6): *ticket, story points, velocity, swimlane, epic, synergy, leverage, JQL, backlog grooming*
+- Empty states give the next action: *"No goals yet. Start with one sentence: what should be true in 3 months?"*
+- Errors say what happened and what to do: *"Couldn't save. Check the server is running, then try again."*
+- Unlinked task badge: *"No why yet"*
+- Impact message: *"This puts 1 outcome and 1 goal at risk: Faster checkout → Grow repeat orders."*
+- Mode labels: **Outcome mode** — *Are we moving the needle?* · **Output mode** — *Are we shipping?*
 
 ---
 
-## 7. Defaults and Guardrails
+## 8. Defaults and Guardrails
 
-**Defaults (works on minute one)**
-- Seeded example workspace (1 goal, 2 outcomes, 3 epics, ~10 tasks, 5 feedback items, 1 launch) — deletable in one click.
-- 2-week sprints, starting next Monday.
-- Statuses: `Idea → Next → Doing → Done` (+ `Blocked` flag, not a status).
-- Feedback scoring: **Reach × Impact × Confidence ÷ Effort** (1–5 scales), pre-filled at 3.
-- Launch template: Engineering, Marketing, Sales, Support, Docs — each with 3 default tasks.
+**Defaults (useful on minute one)**
+- Example workspace on first run: 1 goal, 2 outcomes, 8 tasks, one of them blocked so Live impact shows straight away. One click clears it.
+- Opens in Outcome mode.
+- New tasks start as *Idea*, not blocked, no due date.
 
 **Guardrails**
-- WIP nudge: > 5 "Doing" items per person shows a soft warning (never blocks).
-- Orphan nudge: unlinked tasks are counted on Home.
-- Delete = soft delete for 30 days (undo always available).
-- Capacity guardrail: roadmap flags any sprint planned over 100% capacity.
-- Max 3 levels of nesting under a Goal — keeps the tree readable.
+- Unlinked tasks are counted in the top bar (a nudge, never a block).
+- Deleting a goal or outcome never deletes tasks. They become "No why yet", so work is never silently lost.
+- Three levels only: Goal → Outcome → Task.
+- Delete asks once and says what it will affect.
 
 ---
 
-## 8. Business Model
+## 9. Business Model *(prices are placeholders)*
 
-- **Free:** up to 5 users, 1 workspace, all modules. (Land with small teams.)
-- **Team — £8/user/month:** unlimited users, roles & permissions, integrations/webhooks, launch templates.
-- **Business — £16/user/month:** multiple workspaces, SSO, audit log, advanced impact analysis across workspaces.
-- Wedge: free PM-led adoption → expands as marketing/sales/support join for launches (non-engineering seats are the growth loop).
-- Low-maintenance engineering keeps hosting costs tiny → healthy margins at low price points.
-
----
-
-## 9. MVP scope & tech choice (grug-brained)
-
-> grug say: complexity very, very bad. complexity spirit demon. grug keep club ready.
-
-- **Backend:** one Node file (built-ins only, `node:http`, `node:fs`). No framework.
-- **Storage:** one JSON file (`data/db.json`), written atomically. Good enough for MVP; swap for SQLite later if needed.
-- **Frontend:** plain HTML + one CSS file + plain JS. No build step. No bundler.
-- **Tests:** one smoke test script using `node:test`.
-- grug not make abstraction until grug see same code 3 times.
+- **Free:** up to 5 people, all three features.
+- **Team, £8 per person per month:** unlimited people, plus the first parked features as they ship (permissions, integrations).
+- **Business, £16 per person per month:** several workspaces, single sign-on, audit log.
+- Growth loop: a PM starts free → leadership lives in Outcome mode → the team pays to add everyone.
+- Zero dependencies and one data file keep hosting cheap, so low prices still leave a healthy margin.
 
 ---
 
-## 10. The 10 steps
+## 10. Parked (not in the MVP)
 
-| Step | What | Human approval gate |
+Each comes back only when real users ask for it after using the core:
+feedback pipeline · roadmap, sprints and capacity · launch checklists for non-engineering teams · integrations, plugins and webhooks · roles and permissions · custom fields and statuses · several workspaces.
+
+---
+
+## 11. Tech (grug-brained)
+
+> grug say: complexity very, very bad. complexity is spirit demon. grug keep club ready.
+
+- **Backend:** one Node file, built-in modules only. No framework.
+- **Storage:** one JSON file (`data/db.json`), written safely (write a temp file, then rename). Swap for SQLite only if it hurts.
+- **Frontend:** plain HTML, one CSS file, one JS file. No build step.
+- **Tests:** real server, real requests, `node:test`. No mocks.
+- No abstraction until the same code shows up three times.
+
+---
+
+## 12. The 6 steps
+
+| Step | What | Status |
 |---|---|---|
-| **1** | **Foundation** — this doc: brand, POV, rules, design, copy, guardrails, model, plan | ✅ you are here |
-| 2 | Skeleton — zero-dep Node server, static shell, JSON store, smoke test | |
-| 3 | Data model + API — Goal → Outcome → Epic → Task, links, CRUD, orphan detection | |
-| 4 | Core UI — "Thread" view: why → how tree, cards, Home with orphan + risk counts | |
-| 5 | Dual Mode — Outcome vs Output toggle | |
-| 6 | Feedback pipeline — capture, auto-group, score, convert to epic | |
-| 7 | Roadmap with PM constraints — sprints, capacity, dependencies + live impact analysis | |
-| 8 | Launches — launch triggers cross-team (non-engineering) workflows in the same place | |
-| 9 | Roles & modularity — role-specific views, permissions, customisation (fields, statuses, density) | |
-| 10 | Integrations & polish — webhooks, CSV/JSON import/export, perf check, README, deploy notes | |
+| 1 | Foundation: this doc | ✅ Approved |
+| 2 | Skeleton: server, data file, page shell, smoke test | In review |
+| 3 | The Thread: add, edit, delete goals, outcomes and tasks; tree view; "No why yet" flag | |
+| 4 | Live impact: health rollup, impact message, highlight | |
+| 5 | Two modes: Outcome / Output switch | |
+| 6 | Polish: example data, clear-example button, README | |
