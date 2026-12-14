@@ -77,11 +77,14 @@ Three things. Three levels. No sub-tasks.
 
 Statuses: **Idea → Next → Doing → Done**. *Blocked* is a flag, not a status, so a task can be *Doing* and *Blocked* at once.
 
-**Health (F2)** is worked out fresh every time, never saved:
-- A task is **Blocked** (red) if flagged, **Late** (amber) if past its due date and not Done, otherwise fine.
-- An outcome is **At risk** (amber) if any of its tasks is Blocked or Late, otherwise **On track**.
-- A goal is **At risk** if any of its outcomes is At risk, otherwise **On track**.
+**Risk (F2)** is worked out fresh by the server every time, never saved:
+- A task is **Blocked** (red) if flagged, **Late** (amber) if past its due date, otherwise fine. Blocked beats Late.
+- A **Done** task is never at risk, even if it was flagged Blocked.
+- "Late" uses the server's date. A task due today is not late yet.
+- An outcome is **At risk** (amber) if any of its tasks is Blocked or Late, otherwise **On track** (or *No tasks yet*).
+- A goal is **At risk** if any of its outcomes is At risk, otherwise **On track** (or *No tasks yet*).
 - The At risk badge says why: *"1 blocked, 2 late"*.
+- Every save answers with its impact: what it put **at risk** (more blocked or late work under it than before) and what it put **back on track** (none left).
 
 ---
 
@@ -105,6 +108,7 @@ Statuses: **Idea → Next → Doing → Done**. *Blocked* is a flag, not a statu
 **Swiss / International Typographic Style, calm software.**
 - Grid, whitespace, flush-left text, one typeface (the system font). Hierarchy from size and weight, not colour.
 - Colour means something or it isn't used: **blue = why** (goals, outcomes, links), **amber = at risk / late**, **red = blocked**, **green = done**, greys for everything else.
+- The thread line down a goal's left side is blue. It turns amber while the goal is at risk.
 - Flat: 1px borders, no shadows, no gradients. Motion only to show cause → effect (the impact highlight).
 - One screen. A mode switch at the top, not a maze of tabs.
 
@@ -120,6 +124,8 @@ Statuses: **Idea → Next → Doing → Done**. *Blocked* is a flag, not a statu
 - Errors say what happened and what to do: *"Couldn't save. Check the server is running, then try again."*
 - Unlinked task badge: *"No why yet"*
 - Impact message: *"This puts 1 outcome and 1 goal at risk: Faster checkout → Grow repeat orders."*
+- Recovery message: *"Back on track: Faster checkout → Grow repeat orders."*
+- Badges: *At risk · 1 blocked, 2 late* · *On track* · *No tasks yet*
 - Mode labels: **Outcome mode** — *Are we moving the needle?* · **Output mode** — *Are we shipping?*
 
 ---
@@ -174,7 +180,7 @@ feedback pipeline · roadmap, sprints and capacity · launch checklists for non-
 |---|---|---|
 | 1 | Foundation: this doc | ✅ Approved |
 | 2 | Skeleton: server, data file, page shell, smoke test | ✅ Approved |
-| 3 | The Thread: add, edit, delete goals, outcomes and tasks; tree view; "No why yet" flag | In review |
-| 4 | Live impact: health rollup, impact message, highlight | |
+| 3 | The Thread: add, edit, delete goals, outcomes and tasks; tree view; "No why yet" flag | ✅ Approved |
+| 4 | Live impact: risk rollup, impact message, highlight | In review |
 | 5 | Two modes: Outcome / Output switch | |
 | 6 | Polish: example data, clear-example button, README | |

@@ -3,10 +3,14 @@
 // grug plan: fetch all data. draw all data. when something changes,
 // fetch all again and draw all again. small data, so this is fast,
 // and the screen can never get out of step with the server.
+//
+// the server owns the rules (what is late, what is at risk).
+// this file only draws. one place for rules = one place for bugs.
 
 const STATUSES = ['Idea', 'Next', 'Doing', 'Done'];
+const TAGS = { blocked: 'Blocked', late: 'Late' };
 
-let data = { goals: [], outcomes: [], tasks: [] };
+let data = { goals: [], outcomes: [], tasks: [], risk: { tasks: {}, outcomes: {}, goals: {} } };
 
 // which form is open, as one string: 'add-goal', 'edit-task:<id>', 'add-outcome:<goalId>' ...
 // only one form open at a time. simple to think about.
@@ -32,17 +36,20 @@ async function api(url, method = 'GET', body) {
   return result;
 }
 
-// every change goes through here: do it, fetch fresh data, redraw.
+// every change goes through here: do it, fetch fresh data, redraw,
+// then show what the change did to the thread (rule E2).
 async function act(change) {
+  let result;
   try {
-    await change();
+    result = await change();
     data = await api('/api/data');
-    hideError();
   } catch (err) {
-    showError(err.message);
-    if (ui.open) return; // leave the form alone, so nothing you typed is lost
+    showToast(err.message, 'error');
+    if (!ui.open) render(); // put the screen back to the truth (with a form open, keep what you typed)
+    return;
   }
   render();
+  showImpact(result && result.impact);
 }
 
 function openForm(name) {
@@ -62,11 +69,16 @@ function closeForm() {
 
 const outcomesOf = (goalId) => data.outcomes.filter((o) => o.goalId === goalId);
 const tasksOf = (outcomeId) => data.tasks.filter((t) => t.outcomeId === outcomeId);
+const tasksUnder = (goalId) => outcomesOf(goalId).flatMap((o) => tasksOf(o.id));
 
 function tasksWithNoWhy() {
   const known = new Set(data.outcomes.map((o) => o.id));
   return data.tasks.filter((t) => !known.has(t.outcomeId));
 }
+
+// risk comes from the server. zeros if missing, so drawing never crashes.
+const riskOf = (kind, id) => data.risk[kind][id] || { blocked: 0, late: 0 };
+const isAtRisk = (counts) => counts.blocked + counts.late > 0;
 
 // ---------------------------------------------------------------------------
 // drawing the page
@@ -112,6 +124,7 @@ function page() {
 }
 
 function goalBlock(goal) {
+  const counts = riskOf('goals', goal.id);
   const head = ui.open === `edit-goal:${goal.id}`
     ? goalForm(goal)
     : h('div', { class: 'head' },
@@ -119,9 +132,12 @@ function goalBlock(goal) {
           h('span', { class: 'label' }, 'Goal'),
           h('h3', { class: 'goal-title' }, goal.title),
           goal.why ? h('p', { class: 'why' }, goal.why) : null),
-        h('button', { class: 'link', onclick: () => openForm(`edit-goal:${goal.id}`) }, 'Edit'));
+        h('div', { class: 'side' },
+          riskBadge(goal.id, counts, tasksUnder(goal.id).length),
+          h('button', { class: 'link', onclick: () => openForm(`edit-goal:${goal.id}`) }, 'Edit')));
 
-  return h('section', { class: 'goal' },
+  // the thread line down the left turns amber when the goal is at risk
+  return h('section', { class: isAtRisk(counts) ? 'goal at-risk' : 'goal' },
     head,
     ...outcomesOf(goal.id).map(outcomeBlock),
     ui.open === `add-outcome:${goal.id}`
@@ -136,7 +152,9 @@ function outcomeBlock(outcome) {
         h('div', {},
           h('span', { class: 'label' }, 'Outcome'),
           h('span', { class: 'outcome-title' }, outcome.title)),
-        h('button', { class: 'link', onclick: () => openForm(`edit-outcome:${outcome.id}`) }, 'Edit'));
+        h('div', { class: 'side' },
+          riskBadge(outcome.id, riskOf('outcomes', outcome.id), tasksOf(outcome.id).length),
+          h('button', { class: 'link', onclick: () => openForm(`edit-outcome:${outcome.id}`) }, 'Edit')));
 
   return h('div', { class: 'outcome' },
     head,
@@ -146,11 +164,25 @@ function outcomeBlock(outcome) {
       : h('button', { class: 'add', onclick: () => openForm(`add-task:${outcome.id}`) }, '+ Add task'));
 }
 
-// a task row shows 5 things, no more (rule E5): status, title, owner, due, blocked.
+// "At risk · 1 blocked, 2 late", "On track", or "No tasks yet".
+// data-id lets showImpact() find it and flash it.
+function riskBadge(id, counts, taskCount) {
+  if (isAtRisk(counts)) {
+    const why = [
+      counts.blocked && `${counts.blocked} blocked`,
+      counts.late && `${counts.late} late`,
+    ].filter(Boolean).join(', ');
+    return h('span', { class: 'badge at-risk', 'data-id': id }, `At risk · ${why}`);
+  }
+  return h('span', { class: 'badge', 'data-id': id }, taskCount ? 'On track' : 'No tasks yet');
+}
+
+// a task row shows 5 things, no more (rule E5): status, title, owner, due, and one tag.
 function taskRow(task) {
   if (ui.open === `edit-task:${task.id}`) return taskForm(task);
+  const risk = data.risk.tasks[task.id] || 'ok'; // done | blocked | late | ok
 
-  return h('div', { class: task.status === 'Done' ? 'task done' : 'task' },
+  return h('div', { class: `task ${risk}` },
     h('select', {
       class: 'status',
       'aria-label': 'Status',
@@ -159,8 +191,8 @@ function taskRow(task) {
     }, ...STATUSES.map((s) => h('option', { value: s }, s))),
     h('button', { class: 'task-title', onclick: () => openForm(`edit-task:${task.id}`) }, task.title),
     h('span', { class: 'meta' }, task.owner),
-    h('span', { class: 'meta' }, task.due ? `Due ${niceDate(task.due)}` : ''),
-    task.blocked ? h('span', { class: 'tag blocked' }, 'Blocked') : h('span'));
+    h('span', { class: risk === 'late' ? 'meta late' : 'meta' }, task.due ? `Due ${niceDate(task.due)}` : ''),
+    TAGS[risk] ? h('span', { class: `tag ${risk}` }, TAGS[risk]) : h('span'));
 }
 
 // ---------------------------------------------------------------------------
@@ -176,8 +208,9 @@ function editForm({ fields, save, remove }) {
       e.preventDefault();
       const values = Object.fromEntries(new FormData(e.target));
       act(async () => {
-        await save(values);
+        const result = await save(values);
         ui.open = null;
+        return result;
       });
     },
   },
@@ -250,8 +283,9 @@ function addTaskForm(outcomeId) {
       e.preventDefault();
       const title = new FormData(e.target).get('title');
       act(async () => {
-        await api('/api/tasks', 'POST', { title, outcomeId });
+        const result = await api('/api/tasks', 'POST', { title, outcomeId });
         ui.focus = true;
+        return result;
       });
     },
   },
@@ -283,7 +317,7 @@ function field(label, control) {
 
 function deleteGoal(goal) {
   const outcomes = outcomesOf(goal.id);
-  const tasks = outcomes.flatMap((o) => tasksOf(o.id));
+  const tasks = tasksUnder(goal.id);
   reallyDelete(`/api/goals/${goal.id}`,
     `Delete goal "${goal.title}"?`,
     outcomes.length && `${plural(outcomes.length, 'outcome')} will be deleted too.`,
@@ -305,13 +339,54 @@ function reallyDelete(url, ...lines) {
   const message = [...lines.filter(Boolean), "This can't be undone."].join(' ');
   if (!confirm(message)) return;
   act(async () => {
-    await api(url, 'DELETE');
+    const result = await api(url, 'DELETE');
     ui.open = null;
+    return result;
   });
 }
 
 // ---------------------------------------------------------------------------
-// top bar, bottom bar, errors
+// live impact (F2): say what the change did, and flash what it touched
+// ---------------------------------------------------------------------------
+
+function showImpact(impact) {
+  if (!impact || (impact.atRisk.length === 0 && impact.onTrack.length === 0)) {
+    hideToast();
+    return;
+  }
+  for (const item of impact.atRisk) flash(item.id, 'flash-risk');
+  for (const item of impact.onTrack) flash(item.id, 'flash-good');
+  showToast(impactMessage(impact), impact.atRisk.length ? 'risk' : 'good');
+}
+
+// "This puts 1 outcome and 1 goal at risk: Faster checkout → Grow repeat orders."
+// "Back on track: Faster checkout → Grow repeat orders."
+function impactMessage({ atRisk, onTrack }) {
+  const parts = [];
+  if (atRisk.length) parts.push(`This puts ${howMany(atRisk)} at risk: ${chain(atRisk)}.`);
+  if (onTrack.length) parts.push(`Back on track: ${chain(onTrack)}.`);
+  return parts.join(' ');
+}
+
+// "1 outcome and 1 goal"
+function howMany(items) {
+  const outcomes = items.filter((i) => i.kind === 'outcomes').length;
+  const goals = items.filter((i) => i.kind === 'goals').length;
+  return [outcomes && plural(outcomes, 'outcome'), goals && plural(goals, 'goal')].filter(Boolean).join(' and ');
+}
+
+// outcomes first, then the goals they serve: "Faster checkout → Grow repeat orders"
+function chain(items) {
+  const titles = (kind) => items.filter((i) => i.kind === kind).map((i) => i.title).join(', ');
+  return [titles('outcomes'), titles('goals')].filter(Boolean).join(' → ');
+}
+
+function flash(id, className) {
+  document.querySelector(`[data-id="${id}"]`)?.classList.add(className);
+}
+
+// ---------------------------------------------------------------------------
+// top bar, bottom bar, messages
 // ---------------------------------------------------------------------------
 
 function renderNudge() {
@@ -329,13 +404,21 @@ function renderCounts() {
   ].join(' · ');
 }
 
-function showError(message) {
+let toastTimer;
+
+// one message at a time, at the bottom of the screen.
+// news fades after 8 seconds. errors stay until the next change works.
+function showToast(message, kind) {
   const toast = document.getElementById('toast');
+  clearTimeout(toastTimer);
   toast.textContent = message;
+  toast.className = `toast ${kind}`;
   toast.hidden = false;
+  if (kind !== 'error') toastTimer = setTimeout(hideToast, 8000);
 }
 
-function hideError() {
+function hideToast() {
+  clearTimeout(toastTimer);
   document.getElementById('toast').hidden = true;
 }
 
@@ -373,8 +456,6 @@ function niceDate(iso) {
 // go
 // ---------------------------------------------------------------------------
 
-document.getElementById('toast').addEventListener('click', hideError);
-
 api('/api/data')
   .then((result) => {
     data = result;
@@ -382,5 +463,5 @@ api('/api/data')
   })
   .catch((err) => {
     document.getElementById('app').replaceChildren();
-    showError(err.message);
+    showToast(err.message, 'error');
   });

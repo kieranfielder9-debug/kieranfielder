@@ -1,70 +1,22 @@
-// thread tests: goals → outcomes → tasks.
+// thread tests (F1): goals → outcomes → tasks.
 // real server, real requests, real data file. no mocks.
 
-const { test, before, after } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const { once } = require('node:events');
+const { useTestServer } = require('./helpers');
 
-// throwaway data file, so test never touch real data
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'throughline-test-'));
-process.env.DB_FILE = path.join(tmpDir, 'db.json');
-process.env.QUIET = '1';
-
-const { start } = require('../server.js');
-
-let server;
-let base;
-
-before(async () => {
-  server = start(0); // port 0 = any free port
-  await once(server, 'listening');
-  base = `http://127.0.0.1:${server.address().port}`;
-});
-
-after(() => {
-  server.close();
-  server.closeAllConnections();
-  fs.rmSync(tmpDir, { recursive: true, force: true });
-});
-
-// send json, get { status, body } back
-async function call(method, url, body) {
-  const res = await fetch(base + url, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  return { status: res.status, body: await res.json() };
-}
-
-async function makeGoal(title = 'Grow repeat orders') {
-  return (await call('POST', '/api/goals', { title, why: 'Keeping customers is cheaper than finding them.' })).body;
-}
-
-async function makeOutcome(goalId, title = 'Faster checkout') {
-  return (await call('POST', '/api/outcomes', { title, goalId })).body;
-}
-
-async function makeTask(outcomeId, title = 'Remove account step') {
-  return (await call('POST', '/api/tasks', { title, outcomeId })).body;
-}
-
-async function getData() {
-  return (await call('GET', '/api/data')).body;
-}
+const t = useTestServer();
 
 test('make a goal → outcome → task thread', async () => {
-  const goal = await makeGoal();
+  const goal = await t.makeGoal();
   assert.ok(goal.id);
   assert.equal(goal.title, 'Grow repeat orders');
 
-  const outcome = await makeOutcome(goal.id);
+  const outcome = await t.makeOutcome(goal.id);
   assert.equal(outcome.goalId, goal.id);
 
-  const { id, ...task } = await makeTask(outcome.id);
+  const { id, ...task } = await t.makeTask(outcome.id);
   assert.ok(id);
   assert.deepEqual(task, {
     title: 'Remove account step',
@@ -77,15 +29,15 @@ test('make a goal → outcome → task thread', async () => {
 });
 
 test('text is trimmed, and fields we do not know are ignored', async () => {
-  const { status, body } = await call('POST', '/api/goals', { title: '  Spaces  ', sneaky: 'nope' });
+  const { status, body } = await t.call('POST', '/api/goals', { title: '  Spaces  ', sneaky: 'nope' });
   assert.equal(status, 201);
-  assert.equal(body.title, 'Spaces');
-  assert.equal(body.sneaky, undefined);
+  assert.equal(body.thing.title, 'Spaces');
+  assert.equal(body.thing.sneaky, undefined);
 });
 
 test('bad input gets a plain-English 400', async () => {
-  const goal = await makeGoal();
-  const outcome = await makeOutcome(goal.id);
+  const goal = await t.makeGoal();
+  const outcome = await t.makeOutcome(goal.id);
   const cases = [
     ['/api/goals', { title: '   ' }, /can't be empty/],
     ['/api/outcomes', { title: 'Lost outcome', goalId: 'nope' }, /Pick which goal/],
@@ -96,98 +48,98 @@ test('bad input gets a plain-English 400', async () => {
     ['/api/tasks', { title: 'x'.repeat(201) }, /too long/],
   ];
   for (const [url, input, message] of cases) {
-    const { status, body } = await call('POST', url, input);
+    const { status, body } = await t.call('POST', url, input);
     assert.equal(status, 400, JSON.stringify(input));
     assert.match(body.error, message);
   }
 });
 
 test('E1: a task can have no why yet (allowed, the UI flags it)', async () => {
-  const { status, body } = await call('POST', '/api/tasks', { title: 'Fix login bug' });
+  const { status, body } = await t.call('POST', '/api/tasks', { title: 'Fix login bug' });
   assert.equal(status, 201);
-  assert.equal(body.outcomeId, null);
+  assert.equal(body.thing.outcomeId, null);
 });
 
 test('E4 no forced workflow: any status can move to any status', async () => {
-  const goal = await makeGoal();
-  const task = await makeTask((await makeOutcome(goal.id)).id);
+  const goal = await t.makeGoal();
+  const task = await t.makeTask((await t.makeOutcome(goal.id)).id);
   const statuses = ['Idea', 'Next', 'Doing', 'Done'];
   for (const from of statuses) {
     for (const to of statuses) {
-      await call('PATCH', `/api/tasks/${task.id}`, { status: from });
-      const { status, body } = await call('PATCH', `/api/tasks/${task.id}`, { status: to });
+      await t.call('PATCH', `/api/tasks/${task.id}`, { status: from });
+      const { status, body } = await t.call('PATCH', `/api/tasks/${task.id}`, { status: to });
       assert.equal(status, 200, `${from} → ${to}`);
-      assert.equal(body.status, to);
+      assert.equal(body.thing.status, to);
     }
   }
 });
 
 test('an edit only changes what you send', async () => {
-  const goal = await makeGoal();
-  const task = await makeTask((await makeOutcome(goal.id)).id);
-  await call('PATCH', `/api/tasks/${task.id}`, { owner: 'Sam', due: '2026-03-31', blocked: true });
-  const { body } = await call('PATCH', `/api/tasks/${task.id}`, { status: 'Doing' });
-  assert.equal(body.status, 'Doing');
-  assert.equal(body.owner, 'Sam');
-  assert.equal(body.due, '2026-03-31');
-  assert.equal(body.blocked, true);
-  assert.equal(body.title, 'Remove account step');
+  const goal = await t.makeGoal();
+  const task = await t.makeTask((await t.makeOutcome(goal.id)).id);
+  await t.call('PATCH', `/api/tasks/${task.id}`, { owner: 'Sam', due: '2026-03-31', blocked: true });
+  const { thing } = (await t.call('PATCH', `/api/tasks/${task.id}`, { status: 'Doing' })).body;
+  assert.equal(thing.status, 'Doing');
+  assert.equal(thing.owner, 'Sam');
+  assert.equal(thing.due, '2026-03-31');
+  assert.equal(thing.blocked, true);
+  assert.equal(thing.title, 'Remove account step');
 });
 
 test('an outcome can move to another goal', async () => {
-  const first = await makeGoal('First');
-  const second = await makeGoal('Second');
-  const outcome = await makeOutcome(first.id);
-  const { body } = await call('PATCH', `/api/outcomes/${outcome.id}`, { goalId: second.id });
-  assert.equal(body.goalId, second.id);
+  const first = await t.makeGoal('First');
+  const second = await t.makeGoal('Second');
+  const outcome = await t.makeOutcome(first.id);
+  const { thing } = (await t.call('PATCH', `/api/outcomes/${outcome.id}`, { goalId: second.id })).body;
+  assert.equal(thing.goalId, second.id);
 });
 
 test('deleting an outcome keeps its tasks, with no why yet', async () => {
-  const goal = await makeGoal();
-  const outcome = await makeOutcome(goal.id);
-  const task = await makeTask(outcome.id);
+  const goal = await t.makeGoal();
+  const outcome = await t.makeOutcome(goal.id);
+  const task = await t.makeTask(outcome.id);
 
-  assert.equal((await call('DELETE', `/api/outcomes/${outcome.id}`)).status, 200);
+  assert.equal((await t.call('DELETE', `/api/outcomes/${outcome.id}`)).status, 200);
 
-  const data = await getData();
+  const data = await t.getData();
   assert.equal(data.outcomes.some((o) => o.id === outcome.id), false);
-  assert.equal(data.tasks.find((t) => t.id === task.id).outcomeId, null);
+  assert.equal(data.tasks.find((x) => x.id === task.id).outcomeId, null);
 });
 
 test('deleting a goal deletes its outcomes, but keeps their tasks', async () => {
-  const goal = await makeGoal();
-  const a = await makeOutcome(goal.id, 'A');
-  const b = await makeOutcome(goal.id, 'B');
-  const tasks = [await makeTask(a.id), await makeTask(b.id)];
+  const goal = await t.makeGoal();
+  const a = await t.makeOutcome(goal.id, 'A');
+  const b = await t.makeOutcome(goal.id, 'B');
+  const tasks = [await t.makeTask(a.id), await t.makeTask(b.id)];
 
-  assert.equal((await call('DELETE', `/api/goals/${goal.id}`)).status, 200);
+  assert.equal((await t.call('DELETE', `/api/goals/${goal.id}`)).status, 200);
 
-  const data = await getData();
+  const data = await t.getData();
   assert.equal(data.goals.some((g) => g.id === goal.id), false);
   assert.equal(data.outcomes.some((o) => o.goalId === goal.id), false);
   for (const task of tasks) {
-    assert.equal(data.tasks.find((t) => t.id === task.id).outcomeId, null);
+    assert.equal(data.tasks.find((x) => x.id === task.id).outcomeId, null);
   }
 });
 
 test('missing things are 404', async () => {
-  assert.equal((await call('PATCH', '/api/tasks/nope', { title: 'x' })).status, 404);
-  assert.equal((await call('DELETE', '/api/goals/nope')).status, 404);
-  assert.equal((await call('PUT', '/api/goals')).status, 404);
+  assert.equal((await t.call('PATCH', '/api/tasks/nope', { title: 'x' })).status, 404);
+  assert.equal((await t.call('DELETE', '/api/goals/nope')).status, 404);
+  assert.equal((await t.call('PUT', '/api/goals')).status, 404);
 });
 
 test('only JSON gets in (stops other websites posting behind your back)', async () => {
-  const res = await fetch(base + '/api/goals', {
+  const res = await fetch(t.base + '/api/goals', {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain' },
     body: JSON.stringify({ title: 'Sneaky' }),
   });
   assert.equal(res.status, 415);
-  assert.equal((await getData()).goals.some((g) => g.title === 'Sneaky'), false);
+  assert.equal((await t.getData()).goals.some((g) => g.title === 'Sneaky'), false);
 });
 
 test('broken JSON and huge bodies are refused politely', async () => {
-  const post = (body) => fetch(base + '/api/goals', {
+  const post = (body) => fetch(t.base + '/api/goals', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body,
@@ -198,7 +150,7 @@ test('broken JSON and huge bodies are refused politely', async () => {
 });
 
 test('changes are written to the data file straight away', async () => {
-  const goal = await makeGoal('Written to disk');
-  const onDisk = JSON.parse(fs.readFileSync(process.env.DB_FILE, 'utf8'));
+  const goal = await t.makeGoal('Written to disk');
+  const onDisk = JSON.parse(fs.readFileSync(t.dbFile, 'utf8'));
   assert.ok(onDisk.goals.some((g) => g.id === goal.id));
 });

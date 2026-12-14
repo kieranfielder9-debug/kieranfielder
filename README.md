@@ -4,7 +4,7 @@ One line from *why* to *how*. Every piece of work shows the goal it serves.
 
 ## Run it
 
-Needs Node 20 or newer. Nothing to install.
+Needs Node 22 or newer. Nothing to install.
 
 ```
 npm start      # → http://localhost:3000

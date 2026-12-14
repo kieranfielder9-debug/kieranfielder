@@ -11,7 +11,7 @@
   --bg: #ffffff;
 
   --why: #1f4fd1;      /* blue  = why (goals, outcomes, links) */
-  --risk: #b26b00;     /* amber = at risk, late */
+  --risk: #a05f00;     /* amber = at risk, late (dark enough for white text: 5:1) */
   --blocked: #c62828;  /* red   = blocked */
   --done: #2e7d32;     /* green = done */
 
@@ -133,10 +133,27 @@ button, input, select { font: inherit; color: inherit; }
 
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 4px 16px;
 }
+
+.side { display: flex; align-items: baseline; gap: 16px; }
+
+/* "At risk · 1 blocked, 2 late" / "On track" */
+.badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.badge.at-risk { color: var(--risk); font-weight: 600; }
+
+/* at risk: the goal's thread turns from blue to amber */
+.goal.at-risk { border-left-color: var(--risk); }
 
 .label {
   display: block;
@@ -226,6 +243,21 @@ button, input, select { font: inherit; color: inherit; }
 }
 
 .tag.blocked { background: var(--blocked); color: #fff; }
+
+.tag.late { background: var(--risk); color: #fff; }
+
+.meta.late { color: var(--risk); font-weight: 600; }
+
+/* motion only to show cause → effect: what a change just touched glows, then fades */
+.flash-risk { animation: flash-risk 2.4s ease-out; }
+.flash-good { animation: flash-good 2.4s ease-out; }
+
+@keyframes flash-risk { from { background: #f3dfbf; } to { background: transparent; } }
+@keyframes flash-good { from { background: #d4ead5; } to { background: transparent; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-risk, .flash-good { animation: none; }
+}
 
 .add {
   display: block;
@@ -329,7 +361,7 @@ button, input, select { font: inherit; color: inherit; }
 
 .btn-danger:hover { text-decoration: underline; }
 
-/* ---- errors ---- */
+/* ---- messages: what a change did, or what went wrong ---- */
 
 .toast {
   position: fixed;
@@ -340,12 +372,17 @@ button, input, select { font: inherit; color: inherit; }
   max-width: calc(100% - 48px);
   margin: 0;
   padding: 12px 16px;
-  border: 1px solid var(--blocked);
+  border: 1px solid var(--rule);
+  border-left-width: 4px;
   border-radius: var(--radius);
   background: #fff;
-  color: var(--blocked);
-  cursor: pointer;
+  color: var(--ink);
+  pointer-events: none; /* never blocks a click on the page under it */
 }
+
+.toast.error { border-color: var(--blocked); color: var(--blocked); }
+.toast.risk { border-color: var(--risk); }
+.toast.good { border-color: var(--done); }
 
 /* ---- bottom bar ---- */
 

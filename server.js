@@ -178,6 +178,81 @@ function unlinkTasks(outcomeIds) {
 }
 
 // ---------------------------------------------------------------------------
+// live impact (F2)
+//
+// risk is worked out fresh from the data every time. never saved, so never stale.
+//   a task:             'done' | 'blocked' | 'late' | 'ok'
+//   an outcome or goal: { blocked, late } = how many tasks under it are in trouble.
+//                       more than zero = at risk.
+// ---------------------------------------------------------------------------
+
+function risk(today) {
+  const tasks = {};
+  const outcomes = {};
+  const goals = {};
+  for (const o of db.outcomes) outcomes[o.id] = { blocked: 0, late: 0 };
+  for (const g of db.goals) goals[g.id] = { blocked: 0, late: 0 };
+
+  for (const t of db.tasks) {
+    const r = taskRisk(t, today);
+    tasks[t.id] = r;
+    if ((r === 'blocked' || r === 'late') && outcomes[t.outcomeId]) outcomes[t.outcomeId][r] += 1;
+  }
+
+  for (const o of db.outcomes) {
+    const goal = goals[o.goalId];
+    if (!goal) continue;
+    goal.blocked += outcomes[o.id].blocked;
+    goal.late += outcomes[o.id].late;
+  }
+
+  return { tasks, outcomes, goals };
+}
+
+function taskRisk(task, today) {
+  if (task.status === 'Done') return 'done'; // done is never at risk, even if it was flagged
+  if (task.blocked) return 'blocked'; // blocked beats late: it is the bigger problem
+  if (task.due && task.due < today) return 'late'; // "2026-12-13" < "2026-12-14": plain text compare works
+  return 'ok';
+}
+
+// what one change did to the thread: what it put at risk, and what it put back on track
+function impactOf(before, after) {
+  const atRisk = [];
+  const onTrack = [];
+  for (const kind of ['outcomes', 'goals']) {
+    for (const thing of db[kind]) {
+      const was = trouble(before[kind][thing.id]);
+      const now = trouble(after[kind][thing.id]);
+      const item = { kind, id: thing.id, title: thing.title };
+      if (now > was) atRisk.push(item);
+      if (was > 0 && now === 0) onTrack.push(item);
+    }
+  }
+  return { atRisk, onTrack };
+}
+
+function trouble(counts) {
+  return counts ? counts.blocked + counts.late : 0;
+}
+
+// every change goes through here, so every answer says what it did (rule E2)
+function change(doIt) {
+  const today = localToday(); // same "today" before and after, even at midnight
+  const before = risk(today);
+  const thing = doIt();
+  return { thing, impact: impactOf(before, risk(today)) };
+}
+
+// today's date on this computer, as "2026-12-14"
+function localToday() {
+  const d = new Date();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${month}-${day}`;
+}
+
+// ---------------------------------------------------------------------------
 // http
 // ---------------------------------------------------------------------------
 
@@ -206,24 +281,26 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true });
   }
 
-  // whole db in one go. small data, one request, no waiting. grug happy.
+  // whole db in one go, plus who is at risk. small data, one request, no waiting. grug happy.
   if (req.method === 'GET' && pathname === '/api/data') {
-    return sendJson(res, 200, db);
+    return sendJson(res, 200, { ...db, risk: risk(localToday()) });
   }
 
   // /api/goals   /api/outcomes/<id>   /api/tasks/<id>   ...
+  // every answer is { thing, impact }: what changed, and what it did to the thread.
   const match = pathname.match(/^\/api\/(goals|outcomes|tasks)(?:\/([\w-]+))?$/);
   if (match) {
     const [, kind, id] = match;
     if (req.method === 'POST' && !id) {
-      return sendJson(res, 201, createThing(kind, await readJson(req)));
+      const input = await readJson(req);
+      return sendJson(res, 201, change(() => createThing(kind, input)));
     }
     if (req.method === 'PATCH' && id) {
-      return sendJson(res, 200, updateThing(kind, id, await readJson(req)));
+      const input = await readJson(req);
+      return sendJson(res, 200, change(() => updateThing(kind, id, input)));
     }
     if (req.method === 'DELETE' && id) {
-      deleteThing(kind, id);
-      return sendJson(res, 200, { ok: true });
+      return sendJson(res, 200, change(() => deleteThing(kind, id)));
     }
   }
 
