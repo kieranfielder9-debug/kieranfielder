@@ -1,0 +1,14 @@
+{
+  "name": "throughline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One line from why to how.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
