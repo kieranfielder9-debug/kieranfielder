@@ -1,0 +1,545 @@
+/* app.css — one stylesheet.
+   swiss style: grid, whitespace, flush left, one font.
+   colour mean something, or colour not used. */
+
+:root {
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e4e6ea;
+  --rule: #cfd3da;
+  --soft: #f6f7f9;
+  --bg: #ffffff;
+
+  --why: #1f4fd1;      /* blue  = why (goals, outcomes, links) */
+  --risk: #a05f00;     /* amber = at risk, late (dark enough for white text: 5:1) */
+  --blocked: #c62828;  /* red   = blocked */
+  --done: #2e7d32;     /* green = done */
+
+  --radius: 6px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { margin: 0; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font: 15px/1.5 var(--font);
+  color: var(--ink);
+  background: var(--bg);
+}
+
+button, input, select { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--why); outline-offset: 2px; }
+
+.wrap {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.muted { color: var(--muted); }
+
+/* ---- top bar ---- */
+
+.top { border-bottom: 1px solid var(--line); }
+
+.top .wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.wordmark {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* the throughline itself: one blue line before the name */
+.wordmark::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 3px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: var(--why);
+}
+
+.tagline { color: var(--muted); font-size: 14px; }
+
+/* nudge, not alarm: dashed = "a thread is missing" */
+.nudge {
+  margin-left: auto;
+  padding: 3px 10px;
+  border: 1px dashed var(--muted);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nudge:hover { border-style: solid; }
+
+/* ---- page ---- */
+
+.page {
+  flex: 1;
+  padding-top: 40px;
+  padding-bottom: 64px;
+}
+
+.empty { max-width: 520px; margin: 48px 0; }
+
+.empty h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.empty p { margin: 0; color: var(--muted); }
+
+.empty .btn { margin-top: 20px; }
+
+.kicker {
+  margin: 0 0 24px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---- the thread: goal → outcome → task ---- */
+
+/* the blue line down the left is the thread. everything inside it has a why. */
+.goal {
+  margin-bottom: 48px;
+  padding: 2px 0 4px 24px;
+  border-left: 3px solid var(--why);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.side { display: flex; align-items: baseline; gap: 16px; }
+
+/* "At risk · 1 blocked, 2 late" / "On track" */
+.badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.badge.at-risk { color: var(--risk); font-weight: 600; }
+
+/* at risk: the goal's thread turns from blue to amber */
+.goal.at-risk { border-left-color: var(--risk); }
+
+.label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--why);
+}
+
+.goal-title {
+  margin: 2px 0 0;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.why { margin: 4px 0 0; color: var(--muted); }
+
+.outcome { margin-top: 28px; }
+
+.outcome-head {
+  align-items: baseline;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.outcome-head .label { display: inline; margin-right: 10px; }
+
+.outcome-title { font-weight: 600; }
+
+/* a task row shows 5 things, no more (rule E5) */
+.task {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 140px 110px 76px;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  border-bottom: 1px solid var(--line);
+}
+
+.task:hover { background: var(--soft); }
+
+.status {
+  justify-self: start; /* hug the word, so the arrow sits next to it */
+  padding: 4px 2px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.status:hover { border-color: var(--rule); }
+
+.task-title {
+  padding: 8px 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-title:hover { text-decoration: underline; }
+
+.task.done .task-title { color: var(--muted); text-decoration: line-through; }
+
+.task.done .status { color: var(--done); }
+
+.meta {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tag {
+  justify-self: start;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tag.blocked { background: var(--blocked); color: #fff; }
+
+.tag.late { background: var(--risk); color: #fff; }
+
+.meta.late,
+.meta .late { color: var(--risk); font-weight: 600; }
+
+/* motion only to show cause → effect: what a change just touched glows, then fades */
+.flash-risk { animation: flash-risk 2.4s ease-out; }
+.flash-good { animation: flash-good 2.4s ease-out; }
+.flash-why { animation: flash-why 2.4s ease-out; }
+
+@keyframes flash-risk { from { background: #f3dfbf; } to { background: transparent; } }
+@keyframes flash-good { from { background: #d4ead5; } to { background: transparent; } }
+@keyframes flash-why { from { background: #dbe4fb; } to { background: transparent; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-risk, .flash-good, .flash-why { animation: none; }
+}
+
+.add {
+  display: block;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.add:hover { color: var(--why); }
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.link:hover { color: var(--ink); text-decoration: underline; }
+
+/* no why yet: dashed grey line = the thread is missing */
+.no-why {
+  margin-top: 56px;
+  padding-left: 24px;
+  border-left: 3px dashed var(--rule);
+}
+
+.hint { margin: -16px 0 12px; font-size: 14px; color: var(--muted); }
+
+/* ---- the example (first run only) ---- */
+
+/* a quiet grey note on top. it explains, it doesn't shout. */
+.example-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 32px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+
+.example-bar p { flex: 1 1 360px; margin: 0; }
+
+/* ---- the two modes (F3) ---- */
+
+.modes { margin-bottom: 40px; }
+
+/* one switch, two lenses. the pressed one is filled. */
+.switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+}
+
+.switch-option {
+  padding: 5px 14px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.switch-option:hover { color: var(--ink); }
+
+.switch-option[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+.question {
+  margin: 20px 0 0;
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* ---- output mode: one column per status ---- */
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.column-head {
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.card {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.card:hover { border-color: var(--rule); }
+
+.card-title {
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.card-title:hover { text-decoration: underline; }
+
+.card.done .card-title { color: var(--muted); }
+
+/* the why, in blue. click it to jump up the thread to outcome mode. */
+.card-why {
+  justify-self: start;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 13px;
+  color: var(--why);
+  cursor: pointer;
+}
+
+.card-why:hover { text-decoration: underline; }
+
+/* no why: dashed, like the missing thread */
+.card-why.missing {
+  padding: 0 8px;
+  border: 1px dashed var(--rule);
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: default;
+}
+
+.card-why.missing:hover { text-decoration: none; }
+
+.card .meta { white-space: normal; } /* who · when may wrap; never cut off the date */
+
+/* status on the left, tag on the right */
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* a select has padding built in. pull it left so the word lines up with the title above. */
+.card .status { margin-left: -7px; }
+
+.board .form { margin: 0 0 8px; }
+
+.board .form-row { grid-template-columns: 1fr; }
+
+/* ---- forms ---- */
+
+.form {
+  display: grid;
+  gap: 14px;
+  margin: 8px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+
+.field { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+
+.field input,
+.field select,
+.quick-add input {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #fff;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+
+.form-buttons { display: flex; align-items: center; gap: 8px; }
+
+.quick-add { display: flex; gap: 8px; padding: 8px 0; }
+
+.quick-add input { flex: 1; }
+
+/* ---- buttons ---- */
+
+.btn {
+  padding: 6px 14px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+}
+
+.btn:hover { background: #000; }
+
+.btn-quiet {
+  padding: 6px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: #fff;
+  cursor: pointer;
+}
+
+.btn-quiet:hover { border-color: var(--muted); }
+
+.btn-danger {
+  margin-left: auto;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  color: var(--blocked);
+  cursor: pointer;
+}
+
+.btn-danger:hover { text-decoration: underline; }
+
+/* ---- messages: what a change did, or what went wrong ---- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 48px);
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--rule);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  pointer-events: none; /* never blocks a click on the page under it */
+}
+
+.toast.error { border-color: var(--blocked); color: var(--blocked); }
+.toast.risk { border-color: var(--risk); }
+.toast.good { border-color: var(--done); }
+
+/* ---- bottom bar ---- */
+
+.bottom { border-top: 1px solid var(--line); }
+
+.bottom .wrap {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-size: 13px;
+}
+
+/* ---- smaller screens ---- */
+
+@media (max-width: 900px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .board { grid-template-columns: 1fr; }
+  .question { font-size: 26px; }
+  .tagline { display: none; }
+  .task { grid-template-columns: 84px minmax(0, 1fr); row-gap: 0; padding-bottom: 6px; }
+  .task .meta, .task .tag { grid-column: 2; }
+  .form-row { grid-template-columns: 1fr; }
+}
