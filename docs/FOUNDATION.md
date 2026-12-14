@@ -188,4 +188,4 @@ feedback pipeline · roadmap, sprints and capacity · launch checklists for non-
 | 3 | The Thread: add, edit, delete goals, outcomes and tasks; tree view; "No why yet" flag | ✅ Approved |
 | 4 | Live impact: risk rollup, impact message, highlight | ✅ Approved |
 | 5 | Two modes: Outcome / Output switch | ✅ Approved |
-| 6 | Polish: example data, clear-example button, README | In review |
+| 6 | Polish: example data, clear-example button, README | ✅ Approved |
