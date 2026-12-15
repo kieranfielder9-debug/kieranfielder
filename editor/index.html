@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero copy editor</title>
+<meta name="claude:search" content="A live editor for a website hero section's headline, sub-headline and call-to-action buttons. Type into the form on one side and see the hero update instantly in a bold neo-brutalist preview with thick black outlines and hard shadows, switchable between desktop and phone widths. Includes presets, undo, length guides and a button that copies the finished HTML. Also known as a landing page copy editor or headline tester.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--cream:#FFF4D6;--coral:#FF6B4A;--purple:#6C5CE7;--yellow:#FFD23F;--ink:#111;--s:4px;--r:6px;--disp:"Archivo Black","Arial Black",sans-serif;--body:"Archivo","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:var(--s) solid var(--purple);outline-offset:3px}
+
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 24px;border-bottom:var(--s) solid var(--ink);background:var(--cream)}
+header.top svg{width:44px;height:44px;flex:none}
+header.top h1{font:400 22px/1.1 var(--disp);margin:0;text-transform:uppercase}
+header.top p{margin:0;font-size:14px;font-weight:600}
+.tools{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:var(--s) solid var(--ink);border-radius:var(--r);background:var(--cream);box-shadow:4px 4px 0 var(--ink);font:400 14px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:4px 4px 0 var(--ink)}
+.btn.go{background:var(--coral)}
+.btn.y{background:var(--yellow)}
+
+.wrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;padding:24px;max-width:1600px;margin:0 auto;align-items:start}
+
+/* Form */
+form{display:grid;gap:22px}
+fieldset{border:var(--s) solid var(--ink);border-radius:var(--r);background:var(--cream);box-shadow:6px 6px 0 var(--ink);padding:16px 18px 18px;margin:0;display:grid;gap:12px}
+legend{font:400 14px/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;background:var(--yellow);border:var(--s) solid var(--ink);border-radius:var(--r);padding:6px 10px}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.count{font-weight:600;font-size:13px}
+.count.over{background:var(--coral);border:2px solid var(--ink);border-radius:3px;padding:0 4px}
+input[type=text],input[type=url],textarea,select{width:100%;min-height:44px;padding:9px 11px;border:3px solid var(--ink);border-radius:var(--r);background:#fffdf6;font-size:16px;font-weight:500}
+textarea{resize:vertical;min-height:96px;line-height:1.45}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.hl{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:3px solid var(--ink);border-radius:var(--r);cursor:pointer;background:#fffdf6}
+.hl input{position:absolute;opacity:0;pointer-events:none}
+.hl span{width:20px;height:14px;border:3px solid var(--ink);border-radius:2px}
+.hl:has(input:checked){background:var(--coral)}
+.hl:has(input:checked) span{background:var(--ink)}
+.hl:has(input:focus-visible){outline:var(--s) solid var(--purple);outline-offset:2px}
+.hint{font-size:13px;font-weight:500;margin:0}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:10px}
+.presets .btn{font-size:12px;min-height:40px}
+
+/* Preview */
+.pv-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pv-bar h2{font:400 16px/1 var(--disp);text-transform:uppercase;margin:0 auto 0 0}
+.seg{display:inline-flex;border:var(--s) solid var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:4px 4px 0 var(--ink)}
+.seg button{border:0;min-height:40px;padding:0 14px;background:var(--cream);font:400 13px var(--disp);text-transform:uppercase;cursor:pointer}
+.seg button+button{border-left:var(--s) solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--yellow)}
+.stage{position:sticky;top:16px}
+.frame{margin:0 auto;border:var(--s) solid var(--ink);border-radius:var(--r);box-shadow:8px 8px 0 var(--ink);background:var(--cream);overflow:hidden;container-type:inline-size;transition:max-width .25s}
+.frame.phone{max-width:390px}
+
+/* The hero itself, sized to the preview frame */
+.h-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;border-bottom:var(--s) solid var(--ink)}
+.h-logo{display:flex;align-items:center;gap:10px;font:400 15px/1 var(--disp);text-transform:uppercase}
+.h-logo svg{width:40px;height:40px}
+.h-logo small{display:inline-block;margin-top:3px;font-size:9px;letter-spacing:.12em;background:var(--coral);border:2px solid var(--ink);padding:1px 4px}
+.h-links{display:flex;gap:20px;align-items:center;font-weight:700;font-size:14px}
+.h-links .btn{font-size:12px;min-height:36px;padding:6px 12px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:5cqi;align-items:center;padding:6cqi 4cqi 8cqi}
+.eyebrow{display:inline-block;background:var(--yellow);border:var(--s) solid var(--ink);border-radius:var(--r);font:400 12px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;margin-bottom:20px}
+.hero h3{font:400 clamp(32px,5.4cqi,70px)/1.06 var(--disp);text-transform:uppercase;letter-spacing:-.01em;margin:0 0 22px;overflow-wrap:break-word}
+.hero h3 span{display:block}
+.hero h3 mark{background:var(--coral);color:var(--ink);border:var(--s) solid var(--ink);border-radius:var(--r);padding:0 .14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lede{font-size:clamp(17px,1.6cqi,21px);max-width:36ch;margin:0 0 28px}
+.ctas{display:flex;flex-wrap:wrap;gap:16px}
+.ctas .btn{font-size:15px;min-height:54px;padding:12px 22px;box-shadow:6px 6px 0 var(--ink)}
+.ctas .btn:active{transform:translate(6px,6px);box-shadow:none}
+.ctas svg{width:20px;height:20px}
+.visual{position:relative;padding-top:36px}
+.panel{background:var(--purple);border:var(--s) solid var(--ink);border-radius:var(--r);box-shadow:8px 8px 0 var(--ink);padding:36px 24px 28px}
+.qc{background:var(--cream);border:var(--s) solid var(--ink);border-radius:var(--r);box-shadow:6px 6px 0 var(--ink);padding:18px}
+.qc b{display:block;font:400 18px/1.2 var(--disp);margin:0 0 14px}
+.qc div{border:3px solid var(--ink);border-radius:var(--r);padding:9px 12px;margin-top:9px;font-weight:600;font-size:14px}
+.qc div.on{background:var(--yellow);box-shadow:3px 3px 0 var(--ink)}
+.badge{position:absolute;top:0;right:18px;width:84px}
+@container (max-width:700px){
+  .hero{grid-template-columns:1fr;padding:32px 20px 48px}
+  .h-links a:not(.btn){display:none}
+  .h-nav{padding:12px 16px}
+  .ctas .btn{width:100%}
+  .hero h3{font-size:clamp(32px,10cqi,48px)}
+}
+
+.out{margin-top:28px}
+.out pre{margin:10px 0 0;padding:14px;border:var(--s) solid var(--ink);border-radius:var(--r);background:var(--ink);color:var(--cream);font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--yellow);border:var(--s) solid var(--ink);border-radius:var(--r);box-shadow:4px 4px 0 var(--ink);padding:10px 16px;font:400 14px var(--disp);text-transform:uppercase;transition:transform .2s;z-index:9}
+.toast.show{transform:translate(-50%,0)}
+.note{font-size:13px;margin:10px 0 0}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr);padding:16px}
+  .preview{order:-1}
+  .stage{position:static}
+  .tools{margin-left:0;width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <svg viewBox="30 20 240 260" aria-hidden="true"><g transform="translate(43,60)"><rect x="14" y="14" width="200" height="200" rx="12" fill="#111"/><rect width="200" height="200" rx="12" fill="#6C5CE7" stroke="#111" stroke-width="10"/><polyline points="24,104 100,184 176,104" fill="none" stroke="#111" stroke-width="10"/><path d="M24,106 C24,62 58,48 100,48 C142,48 176,62 176,106" fill="none" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M24,106 C24,62 58,48 100,48 C142,48 176,62 176,106" fill="none" stroke="#FF6B4A" stroke-width="14" stroke-linecap="round"/><line x1="100" y1="186" x2="100" y2="20" stroke="#111" stroke-width="10"/><polygon points="100,-30 128,20 72,20" fill="#FFD23F" stroke="#111" stroke-width="10"/><polygon points="96,114 72,98 72,138 96,154" fill="#FFD23F" stroke="#111" stroke-width="10"/><polygon points="104,114 128,98 128,138 104,154" fill="#FF6B4A" stroke="#111" stroke-width="10"/></g></svg>
+  <div>
+    <h1>Hero copy editor</h1>
+    <p>The Joshua and Caleb Project · edit, preview, copy</p>
+  </div>
+  <div class="tools">
+    <button class="btn" id="undo" type="button" disabled>Undo</button>
+    <button class="btn" id="redo" type="button" disabled>Redo</button>
+    <button class="btn" id="reset" type="button">Reset</button>
+    <button class="btn go" id="copy" type="button">Copy HTML</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <form id="f" autocomplete="off">
+    <fieldset>
+      <legend>Headline</legend>
+      <p class="hint">Up to three short lines. Tick the box beside the line that gets the coral highlight.</p>
+      <div class="line"><label>Line 1 <input type="text" id="l1"></label><label class="hl" title="Highlight line 1"><input type="radio" name="hl" value="1" aria-label="Highlight line 1"><span></span></label></div>
+      <div class="line"><label>Line 2 <input type="text" id="l2"></label><label class="hl" title="Highlight line 2"><input type="radio" name="hl" value="2" aria-label="Highlight line 2"><span></span></label></div>
+      <div class="line"><label>Line 3 <input type="text" id="l3"></label><label class="hl" title="Highlight line 3"><input type="radio" name="hl" value="3" aria-label="Highlight line 3"><span></span></label></div>
+      <label class="check"><input type="radio" name="hl" value="0"> No highlight</label>
+      <div class="row"><span class="hint">Best kept under 16 characters a line, so it fits on one row.</span><span class="count" id="c-h"></span></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Sub-headline</legend>
+      <label><span class="row">Text <span class="count" id="c-s"></span></span><textarea id="sub"></textarea></label>
+      <p class="hint">One or two sentences. Aim for under 140 characters.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Call to action</legend>
+      <label><span class="row">Main button <span class="count" id="c-p"></span></span><input type="text" id="p"></label>
+      <label>Main button link <input type="text" id="pu" inputmode="url"></label>
+      <label class="check"><input type="checkbox" id="arrow"> Show arrow on main button</label>
+      <label class="check"><input type="checkbox" id="s2"> Show second button</label>
+      <label><span class="row">Second button <span class="count" id="c-q"></span></span><input type="text" id="q"></label>
+      <label>Second button link <input type="text" id="qu" inputmode="url"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Try a preset</legend>
+      <div class="presets" id="presets"></div>
+      <p class="hint">Starting points only. Each one loads a headline, sub-headline and buttons you can then edit.</p>
+    </fieldset>
+  </form>
+
+  <section class="preview" aria-label="Live preview">
+    <div class="stage">
+      <div class="pv-bar">
+        <h2>Live preview</h2>
+        <div class="seg" role="group" aria-label="Preview width">
+          <button type="button" id="w-d" aria-pressed="true">Desktop</button>
+          <button type="button" id="w-m" aria-pressed="false">Phone</button>
+        </div>
+      </div>
+      <div class="frame" id="frame">
+        <div class="h-nav">
+          <div class="h-logo"><svg viewBox="30 20 240 260" aria-hidden="true"><use href="#none"/></svg><div>Joshua<br>&amp; Caleb<br><small>Project</small></div></div>
+          <div class="h-links"><a>Questionnaires</a><a>How it works</a><a>About</a><span class="btn">Sign in</span></div>
+        </div>
+        <div class="hero">
+          <div>
+            <span class="eyebrow">Faith questionnaires · Online</span>
+            <h3 id="o-h"></h3>
+            <p class="lede" id="o-s"></p>
+            <div class="ctas"><a class="btn go" id="o-p"></a><a class="btn" id="o-q"></a></div>
+          </div>
+          <div class="visual">
+            <svg class="badge" viewBox="30 20 240 260" aria-hidden="true"></svg>
+            <div class="panel"><div class="qc"><b>When life feels uncertain, where do you turn first?</b><div>A · Prayer</div><div class="on">B · Scripture</div><div>C · Friends or family</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="out">
+        <div class="pv-bar"><h2>HTML for the hero</h2><button class="btn y" id="copy2" type="button">Copy</button></div>
+        <pre id="code"></pre>
+        <p class="note">Paste this over the <b>&lt;h1&gt;</b>, <b>&lt;p class="lede"&gt;</b> and <b>&lt;div class="ctas"&gt;</b> in <b>hero/index.html</b>. Your draft is kept in this browser only.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const DEFAULT = {l1:'Go in.', l2:'Look closely.', l3:'Report back.', hl:'3',
+  sub:'Short, honest questionnaires that help you reflect on what you believe, and why it matters to you.',
+  p:'Start a questionnaire', pu:'#', arrow:true, s2:true, q:'How it works', qu:'#'};
+const PRESETS = [
+  {name:'Report back', ...DEFAULT},
+  {name:'Know why', l1:'Know what', l2:'you believe.', l3:'And why.', hl:'3',
+   sub:'Thoughtful questionnaires that help you put your faith into words, one honest answer at a time.',
+   p:'Take the first one', pu:'#', arrow:true, s2:true, q:'See all questionnaires', qu:'#'},
+  {name:'Two spies', l1:'Twelve went in.', l2:'Two came back', l3:'with faith.', hl:'3',
+   sub:'Inspired by Joshua and Caleb. Explore what you believe with short questionnaires you can take anywhere.',
+   p:'Begin your report', pu:'#', arrow:true, s2:true, q:'Read their story', qu:'#'},
+  {name:'Follow fully', l1:'Follow', l2:'fully.', l3:'', hl:'2',
+   sub:'Questionnaires that help you look honestly at your faith, and see where it is leading you next.',
+   p:'Start now', pu:'#', arrow:true, s2:false, q:'How it works', qu:'#'},
+];
+const LIMITS = {line:16, sub:140, btn:24};
+const KEY = 'jcp-hero-editor-v1';
+const $ = id => document.getElementById(id);
+const fields = ['l1','l2','l3','sub','p','pu','q','qu'];
+const checks = ['arrow','s2'];
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>';
+
+// Logo icon: build once, reuse in header copies
+const iconSVG = document.querySelector('header.top svg').innerHTML;
+document.querySelectorAll('.h-logo svg, .badge').forEach(s => s.innerHTML = iconSVG);
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function read(){
+  const s = {};
+  fields.forEach(k => s[k] = $(k).value);
+  checks.forEach(k => s[k] = $(k).checked);
+  s.hl = (document.querySelector('input[name=hl]:checked') || {}).value || '0';
+  return s;
+}
+function write(s){
+  fields.forEach(k => $(k).value = s[k] ?? '');
+  checks.forEach(k => $(k).checked = !!s[k]);
+  const r = document.querySelector(`input[name=hl][value="${s.hl}"]`);
+  if (r) r.checked = true;
+}
+
+function count(id, n, max){
+  const el = $(id); el.textContent = `${n} / ${max}`; el.classList.toggle('over', n > max);
+}
+
+function render(){
+  const s = read();
+  const lines = [s.l1, s.l2, s.l3].map((t, i) => ({t: t.trim(), i: String(i + 1)})).filter(x => x.t);
+  const h = $('o-h'); h.textContent = '';
+  lines.forEach(x => {
+    const span = document.createElement('span');
+    if (x.i === s.hl) { const m = document.createElement('mark'); m.textContent = x.t; span.append(m); }
+    else span.textContent = x.t;
+    h.append(span);
+  });
+  if (!lines.length) h.textContent = 'Your headline';
+  $('o-s').textContent = s.sub || 'Your sub-headline';
+  const p = $('o-p'); p.textContent = s.p || 'Button'; if (s.arrow) p.insertAdjacentHTML('beforeend', ARROW);
+  const q = $('o-q'); q.textContent = s.q || 'Button'; q.hidden = !s.s2;
+  $('q').disabled = $('qu').disabled = !s.s2;
+
+  count('c-h', Math.max(0, ...lines.map(x => x.t.length)), LIMITS.line);
+  count('c-s', s.sub.length, LIMITS.sub);
+  count('c-p', s.p.length, LIMITS.btn);
+  count('c-q', s.q.length, LIMITS.btn);
+
+  $('code').textContent = toHTML(s, lines);
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+}
+
+function toHTML(s, lines){
+  const h = lines.map(x => x.i === s.hl ? `<span class="mark">${esc(x.t)}</span>` : esc(x.t)).join('<br>');
+  const href = u => esc(u.trim() || '#');
+  let out = `<h1 id="hero-title">${h}</h1>\n<p class="lede">${esc(s.sub.trim())}</p>\n<div class="ctas">\n`;
+  out += `  <a class="btn btn-primary" href="${href(s.pu)}">\n    ${esc(s.p.trim())}`;
+  if (s.arrow) out += `\n    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>`;
+  out += `\n  </a>\n`;
+  if (s.s2) out += `  <a class="btn btn-secondary" href="${href(s.qu)}">${esc(s.q.trim())}</a>\n`;
+  return out + `</div>`;
+}
+
+// Undo / redo history
+let hist = [], pos = -1, timer;
+function snap(){
+  const cur = JSON.stringify(read());
+  if (hist[pos] === cur) return;
+  hist = hist.slice(0, pos + 1); hist.push(cur); pos = hist.length - 1;
+  if (hist.length > 100) { hist.shift(); pos--; }
+  ui();
+}
+function ui(){ $('undo').disabled = pos <= 0; $('redo').disabled = pos >= hist.length - 1; }
+function go(d){ pos += d; write(JSON.parse(hist[pos])); render(); ui(); }
+$('undo').addEventListener('click', () => go(-1));
+$('redo').addEventListener('click', () => go(1));
+document.addEventListener('keydown', e => {
+  if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return;
+  e.preventDefault();
+  if (e.shiftKey) { if (pos < hist.length - 1) go(1); } else if (pos > 0) go(-1);
+});
+
+$('f').addEventListener('input', () => { render(); clearTimeout(timer); timer = setTimeout(snap, 400); });
+$('f').addEventListener('submit', e => e.preventDefault());
+
+function load(s){ write(s); render(); snap(); }
+$('reset').addEventListener('click', () => { load(DEFAULT); toast('Reset to the original'); });
+
+$('presets').innerHTML = PRESETS.map((p, i) => `<button type="button" class="btn" data-i="${i}">${esc(p.name)}</button>`).join('');
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const p = PRESETS[b.dataset.i]; load(p); toast(`Loaded “${p.name}”`);
+});
+
+function setW(phone){
+  $('frame').classList.toggle('phone', phone);
+  $('w-d').setAttribute('aria-pressed', !phone); $('w-m').setAttribute('aria-pressed', phone);
+}
+$('w-d').addEventListener('click', () => setW(false));
+$('w-m').addEventListener('click', () => setW(true));
+
+let tt;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800); }
+
+async function copy(){
+  const text = $('code').textContent;
+  try { await navigator.clipboard.writeText(text); toast('HTML copied'); }
+  catch (e) {
+    const r = document.createRange(); r.selectNodeContents($('code'));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    toast('Selected: press Ctrl+C or ⌘C');
+  }
+}
+$('copy').addEventListener('click', copy);
+$('copy2').addEventListener('click', copy);
+
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+load(saved && typeof saved === 'object' ? {...DEFAULT, ...saved} : DEFAULT);
+}
+</script>
+</body>
+</html>
