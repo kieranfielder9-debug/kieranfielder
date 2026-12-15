@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300"><title>The Joshua and Caleb Project</title><rect width="300" height="300" fill="#FFF4D6"/><g transform="translate(43,60)" stroke-linejoin="miter" stroke-miterlimit="10">
+  <rect x="14" y="14" width="200" height="200" rx="12" fill="#111111"/>
+  <rect x="0" y="0" width="200" height="200" rx="12" fill="#6C5CE7" stroke="#111111" stroke-width="10"/>
+  <!-- string, pulled taut in a deep V to the nock -->
+  <polyline points="24,104 100,184 176,104" fill="none" stroke="#111111" stroke-width="10"/>
+  <!-- bow limb: coral band, black outline -->
+  <path d="M24,106 C24,62 58,48 100,48 C142,48 176,62 176,106" fill="none" stroke="#111111" stroke-width="34" stroke-linecap="round"/>
+  <path d="M24,106 C24,62 58,48 100,48 C142,48 176,62 176,106" fill="none" stroke="#FF6B4A" stroke-width="14" stroke-linecap="round"/>
+  <!-- shaft -->
+  <line x1="100" y1="186" x2="100" y2="20" stroke="#111111" stroke-width="10"/>
+  <!-- arrowhead, breaking out of the card -->
+  <polygon points="100,-30 128,20 72,20" fill="#FFD23F" stroke="#111111" stroke-width="10"/>
+  <!-- two vanes: Joshua and Caleb -->
+  <polygon points="96,114 72,98 72,138 96,154" fill="#FFD23F" stroke="#111111" stroke-width="10"/>
+  <polygon points="104,114 128,98 128,138 104,154" fill="#FF6B4A" stroke="#111111" stroke-width="10"/>
+</g></svg>
