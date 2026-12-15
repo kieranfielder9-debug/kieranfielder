@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take the questionnaire · The Joshua and Caleb Project</title>
+<meta property="og:title" content="Take the questionnaire · The Joshua and Caleb Project">
+<meta property="og:image" content="../graphics/png/social-share-card.png">
+<meta name="description" content="Twelve honest questions about your faith, one at a time. About five minutes, and a personal report to keep at the end.">
+<link rel="icon" href="../logo/jcp-icon-transparent.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: "Archivo Black"; src: url("../hero/fonts/ArchivoBlack-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Archivo"; src: url("../hero/fonts/Archivo-Variable.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+
+  :root {
+    /* Brand palette: flat colours only */
+    --cream: #FFF4D6;
+    --coral: #FF6B4A;
+    --purple: #6C5CE7;
+    --yellow: #FFD23F;
+    --ink: #111111;
+
+    /* One monoline stroke, one hard shadow */
+    --stroke: 4px;
+    --shadow: 8px;
+    --radius: 6px;
+    --unit: 8px;
+
+    /* Letterpress paper: grain, flecks, fibres and mottling over the cream sheet */
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32  0 0 0 0 .24  0 0 0 0 .12  0 0 0 2.4 -1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23g%29' opacity='.5'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 .96  0 0 0 3 -1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29' opacity='.7'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='turbulence' baseFrequency='.006 .09' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .2  0 0 0 1.8 -1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23b%29' opacity='.22'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .42  0 0 0 0 .2  0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23m%29' opacity='.18'/%3E%3C/svg%3E");
+
+    --font-display: "Archivo Black", "Arial Black", sans-serif;
+    --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background-color: var(--cream); background-image: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 1.55; }
+  a { color: inherit; }
+  :focus-visible { outline: var(--stroke) solid var(--purple); outline-offset: 4px; }
+
+  /* Reusable brutalist surface: flat fill, thick outline, hard offset shadow */
+  .card { background: var(--cream); border: var(--stroke) solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow) var(--shadow) 0 var(--ink); }
+
+  /* Buttons: the shadow collapses when pressed */
+  .btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: var(--font-display); font-size: 18px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
+    padding: 16px 26px; border: var(--stroke) solid var(--ink); border-radius: var(--radius);
+    box-shadow: 6px 6px 0 var(--ink); cursor: pointer;
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+  .btn:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink); }
+  .btn-primary { background: var(--coral); }
+  .btn-secondary { background: var(--cream); }
+  .btn svg { width: 22px; height: 22px; }
+
+  /* ---------- Nav ---------- */
+  .nav { border-bottom: var(--stroke) solid var(--ink); }
+  .nav-inner { max-width: 1240px; margin: 0 auto; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .nav-logo img { height: 76px; display: block; }
+  .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; margin: 0; padding: 0; font-weight: 700; }
+  .nav-links a { text-decoration: none; }
+  .nav-links a:not(.btn):hover { text-decoration: underline; text-decoration-thickness: var(--stroke); text-underline-offset: 6px; }
+  .nav-links .btn { font-size: 15px; padding: 10px 18px; box-shadow: 4px 4px 0 var(--ink); }
+  .nav-links .btn:active { transform: translate(4px, 4px); }
+
+  /* ---------- Hero ---------- */
+  .hero { max-width: 1240px; margin: 0 auto; padding: 64px 32px 112px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 64px; align-items: center; }
+
+  .eyebrow {
+    display: inline-block; background: var(--yellow); border: var(--stroke) solid var(--ink); border-radius: var(--radius);
+    font-family: var(--font-display); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; padding: 6px 14px; margin-bottom: 28px;
+  }
+  h1 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(42px, 5vw, 70px); line-height: 1.06; letter-spacing: -.01em; margin: 0 0 28px;
+       text-shadow: 0 1px 0 rgba(255,255,255,.6); /* pressed into the paper */ }
+  h1 .mark { background: var(--coral); border: var(--stroke) solid var(--ink); border-radius: var(--radius); padding: 0 .14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; white-space: nowrap; }
+  .lede { font-size: 21px; max-width: 36ch; margin: 0 auto 36px; }
+  .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-bottom: 44px; }
+  .copy { text-align: center; }
+  .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; list-style: none; margin: 0; padding: 0; font-weight: 700; font-size: 16px; }
+  .facts li { display: flex; align-items: center; gap: 10px; }
+  .facts li::before { content: ""; width: 14px; height: 14px; background: var(--purple); border: 3px solid var(--ink); border-radius: 2px; }
+
+  /* ---------- Visual: a questionnaire card on a purple panel ---------- */
+  .visual { position: relative; padding: 48px 0 0 0; }
+  .panel { background: var(--purple); padding: 48px 36px 40px; }
+  .q-card { position: relative; padding: 28px; }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-display); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 12px; }
+  .progress { height: 18px; border: var(--stroke) solid var(--ink); border-radius: var(--radius); background: var(--cream); overflow: hidden; margin-bottom: 26px; }
+  .progress span { display: block; height: 100%; width: 25%; background: var(--yellow); border-right: var(--stroke) solid var(--ink); }
+  .q-text { font-family: var(--font-display); font-size: 26px; line-height: 1.15; margin: 0 0 22px; }
+  .options { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
+  .option { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: var(--stroke) solid var(--ink); border-radius: var(--radius); background: var(--cream); font-weight: 600; cursor: pointer; transition: transform .08s ease, box-shadow .08s ease; }
+  .option:hover { box-shadow: 4px 4px 0 var(--ink); transform: translate(-2px, -2px); }
+  .option input { position: absolute; opacity: 0; pointer-events: none; }
+  .option .key { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: var(--stroke) solid var(--ink); border-radius: 4px; font-family: var(--font-display); font-size: 14px; background: var(--cream); }
+  .option:has(input:checked) { background: var(--yellow); box-shadow: 4px 4px 0 var(--ink); transform: translate(-2px, -2px); }
+  .option:has(input:checked) .key { background: var(--ink); color: var(--yellow); }
+  .option:has(input:focus-visible) { outline: var(--stroke) solid var(--purple); outline-offset: 3px; }
+
+  /* The bow icon breaks out of the panel, like the arrowhead breaks its card */
+  .badge { position: absolute; top: 0; right: 28px; width: 116px; z-index: 2; }
+  /* Verse sticker */
+  .sticker { position: absolute; left: -28px; bottom: -40px; z-index: 2; background: var(--yellow); max-width: 260px; padding: 14px 18px; transform: rotate(-3deg); font-size: 15px; line-height: 1.35; }
+  .sticker strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; margin-top: 6px; }
+
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; gap: 56px; padding: 48px 24px 96px; }
+    .nav-inner { padding: 14px 24px; }
+    .nav-links li:not(:last-child) { display: none; }
+    .nav-logo img { height: 52px; }
+    .sticker { left: 12px; }
+  }
+  @media (max-width: 480px) {
+    .panel { padding: 40px 18px 32px; }
+    .q-card { padding: 20px; }
+    .q-text { font-size: 22px; }
+    h1 { font-size: 34px; }
+    .lede { font-size: 19px; }
+    .btn { width: 100%; justify-content: center; font-size: 16px; }
+    .eyebrow { font-size: 12px; letter-spacing: .1em; }
+    .badge { width: 92px; right: 16px; }
+  }
+
+  /* ---------- Questionnaire ---------- */
+  html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+  .quiz-band { background: var(--purple); border-top: var(--stroke) solid var(--ink); border-bottom: var(--stroke) solid var(--ink); padding: 96px 32px 128px; }
+  .quiz-head { max-width: 800px; margin: 0 auto 48px; text-align: center; }
+  .quiz-head .eyebrow { margin-bottom: 22px; }
+  .quiz-head h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.04; margin: 0 0 18px; color: var(--cream); text-shadow: 5px 5px 0 var(--ink); }
+  .quiz-head p { margin: 0 auto; max-width: 40ch; font-size: 19px; font-weight: 600; color: var(--ink); }
+
+  .quiz { max-width: 800px; margin: 0 auto; background-color: var(--cream); background-image: var(--paper); border: var(--stroke) solid var(--ink); border-radius: var(--radius); box-shadow: 12px 12px 0 var(--ink); padding: 36px 40px 32px; }
+  .q-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; font-family: var(--font-display); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  .chip { display: inline-block; padding: 4px 10px; border: 3px solid var(--ink); border-radius: 4px; background: var(--yellow); }
+  .segs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin-bottom: 34px; }
+  .segs span { height: 16px; border: 3px solid var(--ink); border-radius: 3px; background: var(--cream); }
+  .segs span { position: relative; overflow: hidden; }
+  .segs span.done { background: var(--coral); }
+  .segs span.now { background: var(--yellow); animation: pulse 1.2s ease-in-out infinite; }
+  .segs span.fresh { background: var(--cream); }
+  .segs span.fresh::after { content: ""; position: absolute; inset: 0; background: var(--coral); transform-origin: left; animation: inkfill .5s cubic-bezier(.7,0,.2,1) both; }
+  @keyframes inkfill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes pulse { 50% { background: var(--cream); } }
+  .q-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(24px, 3vw, 34px); line-height: 1.12; margin: 0 0 10px; }
+  .q-hint { margin: 0 0 24px; font-weight: 600; font-size: 16px; }
+  .q-stage.enter { animation: rise .22s ease-out; }
+  .q-top span { white-space: nowrap; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .opt { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 12px 14px; text-align: left; font: 600 17px/1.3 var(--font-body); color: var(--ink); background: var(--cream); border: var(--stroke) solid var(--ink); border-radius: var(--radius); cursor: pointer; transition: transform .08s ease, box-shadow .08s ease; }
+  .opt:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+  .opt .key { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: var(--stroke) solid var(--ink); border-radius: 4px; font: 14px var(--font-display); background: var(--cream); }
+  .opt.multi .key { border-radius: 4px; }
+  .opt[aria-pressed="true"], .opt[aria-checked="true"] { background: var(--yellow); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+  .opt[aria-pressed="true"] .key, .opt[aria-checked="true"] .key { background: var(--ink); color: var(--yellow); }
+
+  .scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .scale .opt { justify-content: center; min-height: 72px; font: 26px var(--font-display); }
+  .scale-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-weight: 700; font-size: 15px; }
+
+  .q-area { width: 100%; min-height: 140px; padding: 14px 16px; font: 18px/1.5 var(--font-body); color: var(--ink); background: var(--cream); border: var(--stroke) solid var(--ink); border-radius: var(--radius); resize: vertical; }
+  .q-area:focus { outline: none; box-shadow: 6px 6px 0 var(--purple); }
+  .q-count { margin-top: 8px; font-size: 14px; font-weight: 600; text-align: right; }
+
+  .q-nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 36px; padding-top: 28px; border-top: var(--stroke) solid var(--ink); }
+  .q-nav .keys { font-size: 14px; font-weight: 600; text-align: center; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
+  .btn.small { font-size: 15px; padding: 12px 18px; }
+
+  /* Report */
+  .report h3 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(30px, 4vw, 48px); line-height: 1.05; margin: 0 0 8px; }
+  .report h3 .mark { background: var(--coral); border: var(--stroke) solid var(--ink); border-radius: var(--radius); padding: 0 .14em; }
+  .report > p { margin: 0 0 28px; font-weight: 600; }
+  .r-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .r-box { border: var(--stroke) solid var(--ink); border-radius: var(--radius); padding: 18px 20px; background: var(--cream); }
+  .r-box.wide { grid-column: 1 / -1; }
+  .r-box.hot { background: var(--yellow); box-shadow: 6px 6px 0 var(--ink); }
+  .r-box h4 { margin: 0 0 10px; font: 13px var(--font-display); letter-spacing: .12em; text-transform: uppercase; }
+  .r-big { font: 26px/1.15 var(--font-display); margin: 0; }
+  .r-box ul { margin: 0; padding-left: 20px; }
+  .r-box li { margin: 4px 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags span { padding: 4px 10px; border: 3px solid var(--ink); border-radius: 4px; background: var(--cream); font-weight: 700; font-size: 15px; }
+  .r-box.hot .tags span { background: var(--cream); }
+  .muted { font-style: italic; }
+  .r-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 30px; }
+  .r-note { margin: 18px 0 0; font-size: 14px; font-weight: 600; }
+
+  .foot { padding: 36px 32px; }
+  .foot-in { max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-weight: 600; font-size: 15px; }
+  .foot img { height: 56px; display: block; }
+
+  @media (max-width: 720px) {
+    .quiz-band { padding: 64px 16px 88px; }
+    .quiz { padding: 24px 18px 22px; box-shadow: 8px 8px 0 var(--ink); }
+    .opts, .r-grid { grid-template-columns: minmax(0, 1fr); }
+    .scale { gap: 6px; }
+    .scale .opt { min-height: 56px; font-size: 20px; padding: 8px 0; }
+    .segs { gap: 3px; } .segs span { height: 12px; border-width: 2px; }
+    .q-nav .keys { display: none; }
+    .q-nav .btn { width: auto; }
+    .q-top { font-size: 11px; letter-spacing: .08em; }
+  }
+
+  /* ================= Motion and interaction ================= */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Sticky top bar that shrinks on scroll */
+  .nav { position: sticky; top: 0; z-index: 50; background-color: var(--cream); background-image: var(--paper); }
+  .nav-inner { transition: padding .3s ease; }
+  .nav-logo { display: grid; }
+  .nav-logo img { grid-area: 1 / 1; transition: height .3s ease, opacity .25s ease; }
+  .nav-logo .logo-icon { height: 76px; opacity: 0; }
+  .nav.small .nav-inner { padding-top: 8px; padding-bottom: 8px; }
+  .nav.small .logo-full { height: 48px; opacity: 0; }
+  .nav.small .logo-icon { height: 48px; opacity: 1; }
+
+  /* Arrow scroll progress */
+  .scroll-prog { position: fixed; left: 0; right: 0; top: 0; height: 6px; z-index: 60; pointer-events: none; }
+  .scroll-prog span { display: block; height: 100%; width: 0; background: var(--coral); position: relative; }
+  .scroll-prog span::after { content: ""; position: absolute; right: -14px; top: -4px; border-left: 16px solid var(--ink); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+
+  /* Paper grain shimmer: a second sheet of grain that shifts a few pixels */
+  body::before { content: ""; position: fixed; inset: -40px; z-index: -1; pointer-events: none; background-image: var(--paper); opacity: .35; animation: grain .9s steps(3) infinite; }
+  @keyframes grain { 0% { transform: translate(0, 0); } 33% { transform: translate(-9px, 6px); } 66% { transform: translate(7px, -8px); } 100% { transform: translate(0, 0); } }
+
+  /* Letterpress stamp-in */
+  h1 .ln { display: inline-block; }
+  .anim h1 .ln { animation: stamp .55s cubic-bezier(.2,.8,.3,1) both; }
+  .anim h1 .ln:nth-of-type(2) { animation-delay: .22s; }
+  .anim h1 .ln:nth-of-type(3) { animation-delay: .44s; }
+  @keyframes stamp { 0% { opacity: 0; transform: scale(1.9); } 55% { opacity: 1; transform: scale(.93); } 75% { transform: scale(1.03); } 100% { transform: scale(1); } }
+
+  /* Rotating headline word */
+  h1 .mark.rot { display: inline-block; vertical-align: top; white-space: nowrap; overflow: hidden; height: calc(1.06em + 2 * var(--stroke)); transition: background-color .5s ease; }
+  .rot-in { display: block; transition: transform .6s cubic-bezier(.7,0,.2,1); }
+  .rot-in > span { display: block; height: 1.06em; }
+
+  /* Typewriter: untyped letters keep their space so nothing jumps */
+  .type .gh { color: transparent; }
+  .type .cur { display: inline-block; width: 0; position: relative; }
+  .type .cur::after { content: ""; position: absolute; left: 1px; top: -.95em; width: .5em; height: 1.1em; background: var(--ink); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Bow badge */
+  .badge svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* Hero layers: parallax and magnetic use the separate translate property */
+  .badge, .panel, .sticker, .magnetic { will-change: translate; }
+  .magnetic { transition: transform .08s ease, box-shadow .08s ease, translate .3s cubic-bezier(.3,1.6,.5,1); }
+  .panel, .quiz { transition: box-shadow .12s linear; }
+
+  /* Scroll-triggered reveals */
+  .js [data-reveal] { opacity: 0; translate: 0 48px; transition: opacity .5s ease, translate .6s cubic-bezier(.3,1.5,.5,1); }
+  .js [data-reveal].in { opacity: 1; translate: 0 0; }
+  .js .quiz[data-reveal] { box-shadow: 0 0 0 var(--ink); transition: opacity .5s ease, translate .6s cubic-bezier(.3,1.5,.5,1), box-shadow .25s .45s ease; }
+  .js .quiz[data-reveal].in { box-shadow: 12px 12px 0 var(--ink); }
+
+  /* Completed counter */
+  .counter { margin: 22px auto 0 !important; display: inline-flex !important; align-items: center; gap: 12px; padding: 8px 16px; background: var(--cream); border: var(--stroke) solid var(--ink); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--ink); }
+  .counter b { font: 30px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .counter.zero b { display: none; }
+
+  /* Floating doodles on the purple band */
+  .quiz-band { position: relative; overflow: hidden; }
+  .quiz-head, .quiz { position: relative; z-index: 1; }
+  .doodles { position: absolute; inset: 0; pointer-events: none; }
+  .doodles span { position: absolute; animation: float var(--t) ease-in-out infinite alternate; animation-delay: var(--dl); }
+  @keyframes float { from { transform: translate(0, 0) rotate(0); } to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+
+  /* Page-change curtain */
+  .curtain { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--coral); border-left: 6px solid var(--ink); border-right: 6px solid var(--ink); transform: translateX(-105%); pointer-events: none; }
+  .curtain img { width: 140px; }
+  h2:focus { outline: none; }
+  .curtain.go { animation: curtain 1s cubic-bezier(.7,0,.3,1) both; }
+  @keyframes curtain { 0% { transform: translateX(-105%); } 42%, 58% { transform: translateX(0); } 100% { transform: translateX(105%); } }
+
+  @media (max-width: 960px) { .nav.small .logo-full, .nav.small .logo-icon { height: 40px; } .nav-logo .logo-icon { height: 52px; } }
+  @media (max-width: 720px) { .doodles span:nth-child(n+5) { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    body::before, .doodles span, .segs span.now, .segs span.fresh::after, .type .cur::after { animation: none; }
+    .js [data-reveal] { opacity: 1; translate: none; }
+    .js .quiz[data-reveal] { box-shadow: 12px 12px 0 var(--ink); }
+  }
+
+  /* ================= Questionnaire site graphics ================= */
+  .hero-art { margin: 0; padding: 22px 22px 48px; }
+  .hero-art img { display: block; width: 100%; height: auto; }
+  .hero-art figcaption { margin-top: 10px; font-weight: 700; font-size: 15px; text-align: center; }
+
+  .zig { height: 48px; background: var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpolyline points='0,30 20,10 40,30' fill='none' stroke='%23111' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 40px 40px repeat-x; border-top: var(--stroke) solid var(--ink); border-bottom: var(--stroke) solid var(--ink); }
+  .how { padding: 88px 32px 100px; }
+  .how-in { max-width: 1240px; margin: 0 auto; text-align: center; }
+  .how h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.04; margin: 0 0 48px; outline: none; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; text-align: left; }
+  .step { position: relative; padding: 30px 26px 26px; }
+  .js .step[data-reveal] { transition-delay: var(--d); }
+  .step .n { position: absolute; top: -20px; left: 22px; display: grid; place-items: center; width: 44px; height: 44px; background: var(--yellow); border: var(--stroke) solid var(--ink); border-radius: var(--radius); font: 20px var(--font-display); }
+  .step img { display: block; width: 96px; height: 96px; margin: 6px 0 14px; }
+  .step h3 { margin: 0 0 8px; font: 28px/1.1 var(--font-display); text-transform: uppercase; }
+  .step p { margin: 0; }
+  .step:nth-child(2) { background: var(--yellow); } .step:nth-child(2) .n { background: var(--cream); }
+  .how-note { display: inline-flex; align-items: center; gap: 12px; margin: 44px 0 0; font-weight: 700; }
+
+  .twelve { display: block; width: min(560px, 100%); height: auto; margin: 0 auto 26px; background: var(--cream); border: var(--stroke) solid var(--ink); border-radius: var(--radius); box-shadow: 8px 8px 0 var(--ink); padding: 10px 12px 4px; }
+  .chip { display: inline-flex !important; align-items: center; gap: 6px; }
+  .chip img { width: 22px; height: 22px; margin: -4px 0 -4px -4px; }
+  .q-head { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 24px; align-items: start; }
+  .q-head .q-art { width: 120px; height: 120px; }
+  .q-head.wide { grid-template-columns: minmax(0, 1fr) 240px; }
+  .q-head.wide .q-art { width: 240px; height: auto; }
+  .q-stage.enter .q-art { animation: pop .5s .1s cubic-bezier(.3,1.8,.5,1) both; }
+  @keyframes pop { from { opacity: 0; transform: scale(.6) rotate(-8deg); } to { opacity: 1; transform: none; } }
+
+  .r-head { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 24px; align-items: center; margin-bottom: 18px; }
+  .r-head img { width: 150px; height: auto; }
+  .r-head p { margin: 0; font-weight: 600; }
+  .badges { display: flex; flex-wrap: wrap; gap: 18px; margin: 0 0 28px; padding: 18px; border: var(--stroke) dashed var(--ink); border-radius: var(--radius); }
+  .bdg { margin: 0; display: grid; justify-items: center; gap: 6px; width: 130px; text-align: center; font-weight: 700; font-size: 14px; line-height: 1.25; }
+  .bdg img { width: 112px; height: 112px; }
+  .anim .bdg img { animation: stampin .5s cubic-bezier(.2,.8,.3,1) both; animation-delay: calc(.4s + var(--i) * .25s); }
+  @keyframes stampin { 0% { opacity: 0; transform: scale(2.2) rotate(-25deg); } 60% { opacity: 1; transform: scale(.92) rotate(4deg); } 100% { transform: rotate(-6deg); } }
+  .r-box h4 { display: flex; align-items: center; gap: 10px; }
+  .ri { width: 34px; height: 34px; margin: -6px 0 -6px -4px; flex: none; }
+
+  .foot { background: var(--cream) url("../graphics/svg/pattern-arrows.svg") 0 0 / 120px; border-top: var(--stroke) solid var(--ink); }
+  .foot-in { background: var(--cream); border: var(--stroke) solid var(--ink); border-radius: var(--radius); box-shadow: 6px 6px 0 var(--ink); padding: 14px 20px; }
+
+  @media (max-width: 960px) { .steps { grid-template-columns: minmax(0, 1fr); gap: 40px; } .how { padding: 72px 20px 84px; } }
+  @media (max-width: 720px) {
+    .q-head { grid-template-columns: minmax(0, 1fr) 64px; gap: 14px; } .q-head .q-art { width: 64px; height: 64px; }
+    .q-head.wide { grid-template-columns: minmax(0, 1fr); } .q-head.wide .q-art { width: 100%; max-width: 300px; order: -1; margin-bottom: 8px; }
+    .r-head { grid-template-columns: minmax(0, 1fr) 88px; } .r-head img { width: 88px; }
+    .bdg { width: 100px; } .bdg img { width: 88px; height: 88px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .q-stage.enter .q-art, .anim .bdg img { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .q-stage.enter { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="scroll-prog" aria-hidden="true"><span></span></div>
+<div class="curtain" aria-hidden="true"><img src="../logo/jcp-icon-transparent.svg" alt=""></div>
+<header class="nav" id="top">
+  <nav class="nav-inner" aria-label="Main">
+    <a class="nav-logo" href="#top"><img class="logo-full" src="../logo/jcp-logo-horizontal-transparent.svg" alt="The Joshua and Caleb Project"><img class="logo-icon" src="../logo/jcp-icon-transparent.svg" alt=""></a>
+    <ul class="nav-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#questionnaire">The questions</a></li>
+      <li><a href="#">About</a></li>
+      <li><a class="btn btn-secondary" href="#">Sign in</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="copy">
+      <span class="eyebrow"><span class="sr">The questionnaire · 12 questions</span><span class="scramble" aria-hidden="true">The questionnaire · 12 questions</span></span>
+      <h1 id="hero-title"><span class="ln">Go in.</span><br><span class="ln">Look closely.</span><br><span class="ln"><span class="sr">Report back.</span><span class="mark rot" aria-hidden="true"><span class="rot-in"><span>Report back.</span><span>Look closer.</span><span>Go further.</span></span></span></span></h1>
+      <p class="lede"><span class="sr">Twelve honest questions about your faith, one at a time. At the end you get your own report to keep.</span><span class="type" aria-hidden="true">Twelve honest questions about your faith, one at a time. At the end you get your own report to keep.</span></p>
+      <div class="ctas">
+        <a class="btn btn-primary magnetic" href="#questionnaire">
+          Start the questionnaire
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+        </a>
+        <a class="btn btn-secondary" href="#how">How it works</a>
+      </div>
+      <ul class="facts">
+        <li>12 questions</li>
+        <li>About 5 minutes</li>
+        <li>No sign-up needed</li>
+      </ul>
+    </div>
+
+    <div class="visual">
+      <div class="badge"><svg class="bow" viewBox="-43 -60 300 300" aria-hidden="true">
+        <rect x="14" y="14" width="200" height="200" rx="12" fill="#111"/><rect width="200" height="200" rx="12" fill="#6C5CE7" stroke="#111" stroke-width="10"/>
+        <line class="sa" x1="24" y1="104" x2="100" y2="184" stroke="#111" stroke-width="10" stroke-linecap="round"/><line class="sb" x1="176" y1="104" x2="100" y2="184" stroke="#111" stroke-width="10" stroke-linecap="round"/>
+        <path d="M24,106 C24,62 58,48 100,48 C142,48 176,62 176,106" fill="none" stroke="#111" stroke-width="34" stroke-linecap="round"/><path d="M24,106 C24,62 58,48 100,48 C142,48 176,62 176,106" fill="none" stroke="#FF6B4A" stroke-width="14" stroke-linecap="round"/>
+        <g class="ar"><line x1="100" y1="186" x2="100" y2="20" stroke="#111" stroke-width="10"/><polygon points="100,-30 128,20 72,20" fill="#FFD23F" stroke="#111" stroke-width="10"/>
+        <polygon points="96,114 72,98 72,138 96,154" fill="#FFD23F" stroke="#111" stroke-width="10"/><polygon points="104,114 128,98 128,138 104,154" fill="#FF6B4A" stroke="#111" stroke-width="10"/></g></svg></div>
+      <div class="panel card">
+        <figure class="hero-art card">
+          <img src="../graphics/svg/illustration-good-report.svg" alt="Two spies carry a huge cluster of grapes home on a pole" width="640" height="420">
+        </figure>
+      </div>
+      <aside class="sticker card">
+        “Let us go up at once, and possess it; for we are well able to overcome it.”
+        <strong>Numbers 13:30</strong>
+      </aside>
+    </div>
+  </section>
+
+  <div class="zig" aria-hidden="true"></div>
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div class="how-in">
+      <h2 id="how-title" tabindex="-1" data-reveal>How it works</h2>
+      <ol class="steps">
+        <li class="step card" data-reveal style="--d:0s"><span class="n">1</span><img src="../graphics/svg/icon-steps.svg" alt="" width="96" height="96"><h3>Go in</h3><p>Answer twelve questions, one at a time. Most take a single tap, and two are optional.</p></li>
+        <li class="step card" data-reveal style="--d:.12s"><span class="n">2</span><img src="../graphics/svg/icon-compass.svg" alt="" width="96" height="96"><h3>Look closely</h3><p>There are no right answers. Say where you really are, not where you think you should be.</p></li>
+        <li class="step card" data-reveal style="--d:.24s"><span class="n">3</span><img src="../graphics/svg/badge-good-report.svg" alt="" width="96" height="96"><h3>Report back</h3><p>Get a personal report with your strong ground, room to grow and one next step.</p></li>
+      </ol>
+      <p class="how-note"><img src="../graphics/svg/icon-time.svg" alt="" width="40" height="40">About five minutes. Your answers stay in your browser.</p>
+    </div>
+  </section>
+
+  <section class="quiz-band" id="questionnaire" aria-labelledby="quiz-title">
+    <div class="doodles" aria-hidden="true"></div>
+    <div class="quiz-head" data-reveal>
+      <img class="twelve" src="../graphics/svg/illustration-the-twelve.svg" alt="Twelve figures in a row; two step forward in colour" width="960" height="260">
+      <span class="eyebrow">The questionnaire</span>
+      <h2 id="quiz-title" tabindex="-1">Twelve questions.<br>One honest report.</h2>
+      <p>Moses sent twelve to look at the land. Take one question at a time and answer as you really are.</p>
+      <p class="counter" id="counter"><b id="count-n">0</b> <span id="count-l">questionnaires completed so far</span></p>
+    </div>
+    <div class="quiz" id="quiz" aria-live="polite" data-reveal></div>
+  </section>
+</main>
+
+<footer class="foot"><div class="foot-in" data-reveal><img src="../logo/jcp-logo-horizontal-transparent.svg" alt="The Joshua and Caleb Project"><span>Questions about faith, asked honestly.</span></div></footer>
+<script type="application/json" id="jcp-stats">{ "completed": 0 }</script>
+
+
+<script>
+{
+const QS = [
+  {art:'icon-compass', sec:'Where you are', type:'single', q:'How would you describe where you are with faith right now?', opts:['Exploring it for the first time','Growing steadily','Holding steady','Struggling or unsure','Coming back to it']},
+  {art:'icon-prayer', sec:'Where you are', type:'single', q:'When life feels uncertain, where do you turn first?', opts:['Prayer','Scripture','Friends or family','I work it out myself']},
+  {art:'icon-conversation', sec:'Where you are', type:'scale', q:'“I feel I can bring my honest doubts to God.”', short:'Bringing honest doubts to God'},
+  {art:'icon-steps', sec:'Rhythms', type:'multi', q:'Which of these are part of a normal week for you?', opts:['Prayer','Reading the Bible','A church service','A small group','Worship music','Serving others','None of these yet']},
+  {art:'icon-scripture', sec:'Rhythms', type:'single', q:'How often do you read Scripture?', opts:['Every day','A few times a week','Now and then','Rarely or never']},
+  {art:'icon-calling', sec:'Rhythms', type:'scale', q:'“My faith shapes the decisions I make at work, school or home.”', short:'Faith shaping everyday decisions'},
+  {art:'icon-community', sec:'People', type:'scale', q:'“I have people I can talk to openly about faith.”', short:'Having people to talk to openly'},
+  {art:'icon-questions', sec:'Questions', type:'multi', q:'Which questions about faith are on your mind at the moment?', opts:['Why there is suffering','Science and faith','Other religions','Prayers that seem unanswered','Being hurt by church','Can I trust the Bible?','My purpose or calling']},
+  {art:'illustration-giants', wide:true, sec:'Questions', type:'scale', q:'“When something in front of me looks too big, I trust God with it.”', short:'Trusting God with things that look too big'},
+  {art:'icon-heart', sec:'Next steps', type:'single', q:'What would help you grow most this year?', opts:['Better daily habits','Deeper friendships and community','Answers to my big questions','A clearer sense of purpose']},
+  {art:'icon-arrow', sec:'Next steps', type:'text', q:'Caleb “followed fully”. What would following fully look like for you right now?', optional:true, max:400},
+  {art:'icon-grapes', sec:'Next steps', type:'text', q:'In a word or two, how would you describe your faith today?', optional:true, max:40}
+];
+const NEXT = {
+  'Better daily habits':'Pick one small, fixed moment each day (the first coffee, the commute) and spend five minutes in prayer or reading there. Keep it the same for 30 days.',
+  'Deeper friendships and community':'Ask one person you trust to meet once a fortnight to talk honestly about faith. A small group is a good place to find them.',
+  'Answers to my big questions':'Take the question you ticked that matters most to you and look into it properly with someone you trust: a pastor, a friend or a good book.',
+  'A clearer sense of purpose':'Notice where you already serve others and where it gives you life. Write down three of those moments this month and look for the pattern.'
+};
+const KEY = 'jcp-quiz-v1';
+const ART = n => `../graphics/svg/${n}.svg`;
+const SEC_ICON = {'Where you are':'compass','Rhythms':'prayer','People':'community','Questions':'questions','Next steps':'steps'};
+const el = document.getElementById('quiz');
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st = { i: 0, a: {}, done: false }, shown = -1;
+try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+const answered = (q, v) => q.optional || (q.type === 'multi' ? v && v.length : v !== undefined && v !== '');
+const LETTERS = 'ABCDEFGH';
+
+function render(focusFirst) {
+  if (st.done) return renderReport();
+  const q = QS[st.i], v = st.a[st.i];
+  let body = '';
+  if (q.type === 'single' || q.type === 'multi') {
+    const multi = q.type === 'multi';
+    body = `<div class="opts" role="${multi ? 'group' : 'radiogroup'}" aria-labelledby="q-title">${q.opts.map((o, k) => {
+      const on = multi ? (v || []).includes(k) : v === k;
+      return `<button type="button" class="opt${multi ? ' multi' : ''}" data-k="${k}" ${multi ? `aria-pressed="${on}"` : `role="radio" aria-checked="${on}"`}><span class="key">${multi && on ? '✓' : LETTERS[k]}</span>${esc(o)}</button>`;
+    }).join('')}</div>`;
+  } else if (q.type === 'scale') {
+    body = `<div class="scale" role="radiogroup" aria-labelledby="q-title">${[1,2,3,4,5].map(n => `<button type="button" class="opt" role="radio" data-k="${n}" aria-checked="${v === n}" aria-label="${n} of 5">${n}</button>`).join('')}</div>
+      <div class="scale-ends" aria-hidden="true"><span>Strongly disagree</span><span>Strongly agree</span></div>`;
+  } else {
+    body = `<textarea class="q-area" id="q-input" maxlength="${q.max}" aria-labelledby="q-title" placeholder="Write as much or as little as you like">${esc(v || '')}</textarea><div class="q-count"><span id="q-count">${(v || '').length}</span> / ${q.max}</div>`;
+  }
+  const hint = q.type === 'multi' ? 'Choose all that apply.' : q.type === 'scale' ? 'Choose a number from 1 to 5.' : q.optional ? 'Optional. You can skip this one.' : 'Choose one.';
+  const last = st.i === QS.length - 1;
+  el.innerHTML = `
+    <div class="q-top"><span class="chip"><img src="${ART('icon-' + SEC_ICON[q.sec])}" alt="" width="22" height="22">${esc(q.sec)}</span><span>Question ${st.i + 1} of ${QS.length}</span></div>
+    <div class="segs" aria-hidden="true">${QS.map((_, k) => `<span class="${k < st.i ? 'done' : k === st.i ? 'now' : ''}${k === st.i - 1 && shown === st.i - 1 ? ' fresh' : ''}"></span>`).join('')}</div>
+    <div class="q-stage${shown !== st.i ? ' enter' : ''}">
+      <div class="q-head${q.wide ? ' wide' : ''}">
+        <div><h3 class="q-title" id="q-title">${esc(q.q)}</h3>
+        <p class="q-hint">${hint}</p></div>
+        <img class="q-art" src="${ART(q.art)}" alt="" width="${q.wide ? 640 : 120}" height="${q.wide ? 420 : 120}">
+      </div>
+      ${body}
+    </div>
+    <div class="q-nav">
+      <button type="button" class="btn btn-secondary small" id="q-back" ${st.i === 0 ? 'disabled' : ''}>Back</button>
+      <span class="keys">${q.type === 'text' ? 'Press Ctrl + Enter to continue' : `Press ${q.type === 'scale' ? '1–5' : 'A–' + LETTERS[q.opts.length - 1]}, then Enter`}</span>
+      <button type="button" class="btn btn-primary small" id="q-next" ${answered(q, v) ? '' : 'disabled'}>${last ? 'See my report' : (q.optional && !v ? 'Skip' : 'Next')}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>
+    </div>`;
+  shown = st.i;
+  if (focusFirst) { const f = el.querySelector('#q-input, .opt[aria-checked="true"], .opt[aria-pressed="true"], .opt'); if (f) f.focus({ preventScroll: true }); }
+}
+
+function pick(k) {
+  const q = QS[st.i];
+  if (q.type === 'multi') {
+    let v = (st.a[st.i] || []).slice();
+    const none = q.opts.length - 1; // "None of these yet" clears the others, if present
+    const isNone = /^None/.test(q.opts[none]);
+    if (v.includes(k)) v = v.filter(x => x !== k);
+    else { v.push(k); if (isNone) v = k === none ? [none] : v.filter(x => x !== none); }
+    st.a[st.i] = v.sort((a, b) => a - b);
+  } else st.a[st.i] = k;
+  save(); render(false);
+  const b = el.querySelector(`.opt[data-k="${k}"]`); if (b) b.focus({ preventScroll: true });
+}
+function go(d) {
+  const q = QS[st.i];
+  if (d > 0 && !answered(q, st.a[st.i])) return;
+  if (d > 0 && st.i === QS.length - 1) { let prev = 0; try { prev = +localStorage.getItem('jcp-completed') || 0; } catch (e) {} if (st.first === undefined) st.first = prev === 0; st.done = true; save(); render(); document.dispatchEvent(new CustomEvent('jcp:complete')); el.scrollIntoView({ block: 'start' }); return; }
+  st.i = Math.max(0, Math.min(QS.length - 1, st.i + d)); save(); render(true);
+}
+
+function reportText() {
+  const lines = ['My faith report: The Joshua and Caleb Project', ''];
+  QS.forEach((q, k) => {
+    const v = st.a[k];
+    let t = v === undefined || v === '' ? '(skipped)' : q.type === 'multi' ? v.map(x => q.opts[x]).join(', ') || '(none)' : q.type === 'single' ? q.opts[v] : q.type === 'scale' ? v + ' / 5' : v;
+    lines.push(`${k + 1}. ${q.q.replace(/[“”]/g, '"')}\n   ${t}`);
+  });
+  return lines.join('\n');
+}
+function renderReport() {
+  const A = st.a, scales = QS.map((q, k) => ({ q, k })).filter(x => x.q.type === 'scale' && A[x.k] !== undefined);
+  const strong = scales.filter(x => A[x.k] >= 4), grow = scales.filter(x => A[x.k] <= 2);
+  const tags = (k) => (A[k] || []).map(x => `<span>${esc(QS[k].opts[x])}</span>`).join('') || '<em class="muted">Nothing ticked</em>';
+  const list = (xs, none) => xs.length ? `<ul>${xs.map(x => `<li>${esc(x.q.short)} <strong>(${A[x.k]}/5)</strong></li>`).join('')}</ul>` : `<em class="muted">${none}</em>`;
+  const focus = A[9] !== undefined ? QS[9].opts[A[9]] : null;
+  const words = (A[11] || '').trim(), fully = (A[10] || '').trim();
+  const all = QS.every((q, k) => q.type === 'multi' ? (A[k] || []).length : A[k] !== undefined && String(A[k]).trim() !== '');
+  const badges = [['good-report', 'Good report'], ...(st.first ? [['first-report', 'First report']] : []), ...(all ? [['twelve-of-twelve', 'Every question answered']] : [])];
+  const ic = n => `<img class="ri" src="${ART('icon-' + n)}" alt="" width="34" height="34">`;
+  el.innerHTML = `
+    <div class="report q-stage enter">
+      <div class="r-head">
+        <div><h3 tabindex="-1" id="r-title">Your <span class="mark">report</span></h3>
+        <p>This is what you brought back. It isn't a score: it's a snapshot to pray over, talk through and come back to.</p></div>
+        <img src="${ART('illustration-report')}" alt="A clipboard report with ticked boxes" width="480" height="480">
+      </div>
+      <div class="badges" aria-label="Badges earned">${badges.map((b, i) => `<figure class="bdg" style="--i:${i}"><img src="${ART('badge-' + b[0])}" alt="" width="260" height="260"><figcaption>${b[1]}</figcaption></figure>`).join('')}</div>
+      <div class="r-grid">
+        <div class="r-box"><h4>${ic('compass')}Where you are</h4><p class="r-big">${esc(A[0] !== undefined ? QS[0].opts[A[0]] : '—')}</p></div>
+        <div class="r-box"><h4>${ic('conversation')}In your words</h4><p class="r-big">${words ? '“' + esc(words) + '”' : '<em class="muted" style="font:600 17px var(--font-body)">You skipped this one</em>'}</p></div>
+        <div class="r-box"><h4>${ic('prayer')}Your weekly rhythms</h4><div class="tags">${tags(3)}</div></div>
+        <div class="r-box"><h4>${ic('questions')}Questions you're carrying</h4><div class="tags">${tags(7)}</div></div>
+        <div class="r-box"><h4>${ic('heart')}Strong ground</h4>${list(strong, 'None of the statements scored 4 or 5 yet.')}</div>
+        <div class="r-box"><h4>${ic('steps')}Room to grow</h4>${list(grow, 'None of the statements scored 1 or 2.')}</div>
+        ${fully ? `<div class="r-box wide"><h4>${ic('arrow')}Following fully looks like…</h4><p style="margin:0">${esc(fully)}</p></div>` : ''}
+        <div class="r-box wide hot"><h4>${ic('calling')}A next step${focus ? ': ' + esc(focus.toLowerCase()) : ''}</h4><p style="margin:0">${esc(focus ? NEXT[focus] : 'Choose one thing you noticed in this report and talk it through with someone you trust this week.')}</p></div>
+      </div>
+      <div class="r-actions">
+        <button type="button" class="btn btn-primary small" id="r-copy">Copy my report</button>
+        <button type="button" class="btn btn-secondary small" id="r-edit">Change my answers</button>
+        <button type="button" class="btn btn-secondary small" id="r-restart">Start again</button>
+      </div>
+      <p class="r-note" id="r-note">Your answers are kept only in this browser. They aren't sent anywhere.</p>
+    </div>`;
+  shown = -1;
+  el.querySelector('#r-title').focus({ preventScroll: true });
+}
+
+el.addEventListener('click', e => {
+  const o = e.target.closest('.opt'); if (o) return pick(+o.dataset.k);
+  const id = (e.target.closest('button') || {}).id;
+  if (id === 'q-next') go(1);
+  else if (id === 'q-back') go(-1);
+  else if (id === 'r-restart') { st = { i: 0, a: {}, done: false, first: false }; save(); render(true); }
+  else if (id === 'r-edit') { st.done = false; st.i = 0; save(); render(true); }
+  else if (id === 'r-copy') {
+    const n = el.querySelector('#r-note');
+    navigator.clipboard.writeText(reportText()).then(() => { n.textContent = 'Copied. Paste it into a note or a message to someone you trust.'; }, () => { n.textContent = 'Copying was blocked by your browser.'; });
+  }
+});
+el.addEventListener('input', e => {
+  if (e.target.id !== 'q-input') return;
+  st.a[st.i] = e.target.value; save();
+  document.getElementById('q-count').textContent = e.target.value.length;
+  const nx = document.getElementById('q-next'), last = st.i === QS.length - 1;
+  nx.firstChild.textContent = last ? 'See my report' : (e.target.value ? 'Next' : 'Skip');
+});
+el.addEventListener('keydown', e => {
+  if (st.done) return;
+  const q = QS[st.i], inText = e.target.id === 'q-input';
+  if (inText) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(1); } return; }
+  if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); go(1); return; }
+  if (e.key === 'Enter' && e.target.closest('.opt')) { e.preventDefault(); if (answered(q, st.a[st.i])) go(1); return; }
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (q.type === 'scale' && /^[1-5]$/.test(e.key)) { e.preventDefault(); pick(+e.key); }
+  else if (q.opts) { const k = LETTERS.indexOf(e.key.toUpperCase()); if (k > -1 && k < q.opts.length) { e.preventDefault(); pick(k); } }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { /* let the browser move focus */ }
+});
+render(false);
+}
+</script>
+
+<script>
+/* ================= Motion and interaction ================= */
+{
+const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ease = t => 1 - (1 - t) ** 3;
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.documentElement.classList.add('js');
+if (!RM) document.documentElement.classList.add('anim');
+
+/* ---- Sticky top bar shrink, scroll progress, parallax (one scroll handler) ---- */
+const nav = $('.nav'), prog = $('.scroll-prog span');
+const layers = [[$('.badge'), -0.22], [$('.panel'), -0.06], [$('.sticker'), 0.1]];
+let ticking = false;
+function onScroll() {
+  ticking = false;
+  const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  nav.classList.toggle('small', y > 40);
+  prog.style.width = (max > 0 ? y / max * 100 : 0) + '%';
+  if (!RM && innerWidth > 960 && y < innerHeight * 1.5) layers.forEach(([el, f]) => { if (el) el.style.translate = `0 ${Math.round(y * f)}px`; });
+  else layers.forEach(([el]) => { if (el) el.style.translate = ''; });
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+addEventListener('resize', onScroll); onScroll();
+
+/* ---- Scroll-triggered reveals ---- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+$$('[data-reveal]').forEach(el => io.observe(el));
+
+/* ---- Scramble reveal (labels) ---- */
+function scramble(el, delay = 0) {
+  const target = el.textContent, chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#&*+';
+  if (RM) return;
+  setTimeout(() => {
+    let f = 0; const t = setInterval(() => {
+      el.textContent = [...target].map((c, i) => /[\s·]/.test(c) || i < f / 2 ? c : chars[Math.random() * chars.length | 0]).join('');
+      if (++f > target.length * 2) { clearInterval(t); el.textContent = target; }
+    }, 32);
+  }, delay);
+}
+scramble($('.hero .scramble'), 150);
+
+/* ---- Typewriter sub-headline ---- */
+function typewriter(el, delay) {
+  const full = el.textContent;
+  if (RM) return Promise.resolve();
+  el.innerHTML = `<span class="cur"></span><span class="gh">${esc(full)}</span>`;
+  return new Promise(res => setTimeout(() => {
+    let i = 0; const t = setInterval(() => {
+      i++; el.innerHTML = `${esc(full.slice(0, i))}<span class="cur"></span><span class="gh">${esc(full.slice(i))}</span>`;
+      if (i >= full.length) { clearInterval(t); setTimeout(() => { el.textContent = full; res(); }, 1200); }
+    }, 28);
+  }, delay));
+}
+
+/* ---- Rotating headline word ---- */
+function rotate() {
+  const mark = $('h1 .mark.rot'), inner = $('.rot-in', mark), n = inner.children.length, colours = ['var(--coral)', 'var(--yellow)', 'var(--purple)'];
+  let i = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    i = (i + 1) % n; inner.style.transform = `translateY(${-1.06 * i}em)`; mark.style.backgroundColor = colours[i];
+  }, 3200);
+}
+
+/* ---- Bow draw and release ---- */
+function bow() {
+  const svg = $('.badge .bow'), a = $('.sa', svg), b = $('.sb', svg), ar = $('.ar', svg);
+  const set = ny => { a.setAttribute('y2', ny); b.setAttribute('y2', ny); };
+  const tween = (d, f) => new Promise(res => { const t0 = performance.now(); const k = now => { const t = Math.min(1, (now - t0) / d); f(t); t < 1 ? requestAnimationFrame(k) : res(); }; requestAnimationFrame(k); });
+  return (async () => {
+    set(104); ar.setAttribute('transform', 'translate(0 -80)');
+    await sleep(200);
+    await tween(850, t => { const ny = 104 + 80 * ease(t); set(ny); ar.setAttribute('transform', `translate(0 ${ny - 184})`); });
+    await sleep(450);
+    await tween(450, t => { const k = Math.min(1, t / .25), ny = t < .25 ? 184 - 80 * ease(k) : 104 + Math.sin((t - .25) * 30) * 10 * (1 - t);
+      set(ny); ar.setAttribute('transform', `translate(0 ${-80 * k - 1400 * t * t})`); });
+    ar.style.opacity = 0; set(104);
+    await sleep(600);
+    ar.setAttribute('transform', 'translate(0 0)'); set(184);
+    ar.animate([{ opacity: 0, transform: 'translateY(-40px)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+    ar.style.opacity = 1;
+  })();
+}
+
+/* Hero sequence: stamp-in (CSS), then typing, then the bow fires, then the word starts rotating */
+(async () => {
+  if (RM) return;
+  const typing = typewriter($('.lede .type'), 900);
+  await sleep(2300);
+  await bow();
+  await typing;
+  rotate();
+})();
+
+/* ---- Magnetic button ---- */
+if (FINE && !RM) {
+  const m = $('.magnetic');
+  addEventListener('pointermove', e => {
+    const r = m.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy);
+    m.style.translate = d < 170 ? `${dx * .28}px ${dy * .35}px` : '';
+  }, { passive: true });
+}
+
+/* ---- Shadow follows the cursor (hero card and questionnaire card) ---- */
+if (FINE && !RM) {
+  const pairs = [[$('.hero'), $('.panel'), 8], [$('.quiz-band'), $('.quiz'), 12]];
+  pairs.forEach(([zone, card, base]) => {
+    zone.addEventListener('pointermove', e => {
+      if (card.matches('[data-reveal]:not(.in)')) return;
+      const r = card.getBoundingClientRect(), x = (e.clientX - (r.left + r.width / 2)) / innerWidth, y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+      card.style.boxShadow = `${Math.round(base - x * base * 2.2)}px ${Math.round(base - y * base * 2.2)}px 0 var(--ink)`;
+    }, { passive: true });
+    zone.addEventListener('pointerleave', () => card.style.boxShadow = '');
+  });
+}
+
+/* ---- Floating doodles ---- */
+{
+  const sh = [
+    '<svg width="40" height="40" viewBox="0 0 34 34"><polygon points="17,2 32,30 2,30" fill="#FFD23F" stroke="#111" stroke-width="3"/></svg>',
+    '<svg width="34" height="34" viewBox="0 0 30 30"><rect x="3" y="3" width="24" height="24" rx="3" fill="#FF6B4A" stroke="#111" stroke-width="3"/></svg>',
+    '<svg width="70" height="26" viewBox="0 0 50 20"><path d="M3 10q6-8 11 0t11 0 11 0 11 0" fill="none" stroke="#FFF4D6" stroke-width="4" stroke-linecap="round"/></svg>',
+    '<svg width="56" height="28" viewBox="0 0 40 20"><path d="M3 10h30M25 3l8 7-8 7" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/></svg>',
+    '<svg width="40" height="40" viewBox="0 0 30 30"><path d="M15 2l3.5 9 9.5.5-7.5 6 2.5 9.5L15 22l-8 5 2.5-9.5-7.5-6 9.5-.5z" fill="#FFF4D6" stroke="#111" stroke-width="2.5"/></svg>'];
+  const pos = [[4,10],[91,8],[7,62],[89,58],[8,90],[86,90],[3,36],[94,34]];
+  $('.doodles').innerHTML = pos.map((p, i) => `<span style="left:${p[0]}%;top:${p[1]}%;--t:${4 + i % 3}s;--dl:-${i * .8}s;--x:${(i % 2 ? 1 : -1) * (12 + i * 3)}px;--y:${(i % 3 - 1) * 18 + 10}px;--r:${(i % 2 ? 1 : -1) * 25}deg">${sh[i % sh.length]}</span>`).join('');
+}
+
+/* ---- Questionnaires completed counter ----
+   The total comes from the jcp-stats block above. Set it from your back end
+   once responses are collected; this browser's own completions are added on. */
+{
+  let base = 0; try { base = +JSON.parse($('#jcp-stats').textContent).completed || 0; } catch (e) {}
+  const mine = () => { try { return +localStorage.getItem('jcp-completed') || 0; } catch (e) { return 0; } };
+  const box = $('#counter'), num = $('#count-n'), label = $('#count-l');
+  let shownN = 0;
+  function show(n, animate) {
+    box.classList.toggle('zero', n === 0);
+    label.textContent = n === 0 ? 'Be one of the first to bring back a report' : n === 1 ? 'questionnaire completed so far' : 'questionnaires completed so far';
+    if (!animate || RM) { num.textContent = n.toLocaleString(); shownN = n; return; }
+    const from = shownN, t0 = performance.now(), d = Math.min(1600, 500 + (n - from) * 20);
+    const k = now => { const t = Math.min(1, (now - t0) / d); num.textContent = Math.round(from + (n - from) * ease(t)).toLocaleString(); t < 1 ? requestAnimationFrame(k) : (shownN = n); };
+    requestAnimationFrame(k);
+  }
+  show(0, false);
+  const cio = new IntersectionObserver(es => { if (es[0].isIntersecting) { cio.disconnect(); show(base + mine(), true); } }, { threshold: .6 });
+  cio.observe(box);
+  document.addEventListener('jcp:complete', () => {
+    try { localStorage.setItem('jcp-completed', mine() + 1); } catch (e) {}
+    show(base + mine(), true);
+  });
+}
+
+/* ---- Page-change curtain on jump links ---- */
+{
+  const cur = $('.curtain');
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    const id = a.getAttribute('href').slice(1), target = id && document.getElementById(id); if (!target) return;
+    e.preventDefault();
+    const jump = () => { target.scrollIntoView({ behavior: 'instant', block: 'start' }); const f = target.querySelector('h2, h1, .opt'); if (f) f.focus({ preventScroll: true }); };
+    if (RM) return jump();
+    cur.classList.remove('go'); void cur.offsetWidth; cur.classList.add('go');
+    setTimeout(jump, 450);
+  });
+}
+}
+</script>
+</body>
+</html>
