@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero copy editor</title>
+<meta name="claude:search" content="A design-tool style editor for a website hero section, with a layers panel on the left, a zoomable canvas in the middle and a properties panel on the right. Select the headline, sub-headline or call-to-action button on the canvas, double-click to type over it, or edit it in the panel. Save alternative headlines as variants and swap them in one click, preview desktop and mobile frames, then copy the finished HTML.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --ui:light-dark(#ffffff,#2c2c2c);--ui2:light-dark(#f5f5f5,#383838);--line:light-dark(#e6e6e6,#444444);
+  --txt:light-dark(#1e1e1e,#f0f0f0);--mute:light-dark(#757575,#a8a8a8);--canvas:light-dark(#e8e8e8,#1e1e1e);
+  --bar:#2c2c2c;--sel:#0d99ff;--selbg:light-dark(#e5f4ff,#1e3a52);--warn:light-dark(#b3261e,#ff8a80);
+  --cream:#FFF4D6;--coral:#FF6B4A;--purple:#6C5CE7;--yellow:#FFD23F;--ink:#111111;}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--canvas);color:var(--txt);font:12px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+.app{display:grid;grid-template-rows:48px minmax(0,1fr);grid-template-columns:240px minmax(0,1fr) 272px;height:100%}
+
+/* ---------- Top toolbar ---------- */
+.top{grid-column:1/-1;background:var(--bar);color:#fff;display:flex;align-items:center;gap:4px;padding:0 8px}
+.tb{height:40px;min-width:40px;padding:0 10px;border:0;border-radius:6px;background:none;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.tb:hover{background:#444}.tb[aria-pressed=true]{background:var(--sel)}
+.tb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tb:disabled{opacity:.35;cursor:default;background:none}
+.sep{width:1px;height:24px;background:#4a4a4a;margin:0 6px}
+.fname{flex:1;text-align:center;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fname span{color:#b3b3b3;font-weight:400}
+.seg{display:inline-flex;background:#1e1e1e;border-radius:7px;padding:3px}
+.seg .tb{height:30px;font-size:12px}
+.zoom{min-width:58px;font-variant-numeric:tabular-nums}
+.share{background:var(--sel);font-weight:600;padding:0 14px}.share:hover{background:#0b84db}
+
+/* ---------- Side panels ---------- */
+.panel{background:var(--ui);overflow:auto}
+.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}
+.tabs{display:flex;gap:2px;padding:8px 8px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--ui);z-index:1}
+.tab{border:0;background:none;padding:8px 8px 10px;font-weight:600;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent}
+.tab[aria-selected=true]{color:var(--txt);border-bottom-color:var(--txt)}
+.layers{list-style:none;margin:6px 0;padding:0}
+.layer{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 calc(10px + var(--d,0)*16px);cursor:pointer;border:1px solid transparent;user-select:none}
+.layer:hover{border-color:var(--sel)}
+.layer.on{background:var(--selbg)}
+.layer svg{width:14px;height:14px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.5}
+.layer.on svg{stroke:var(--sel)}
+.layer .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layer .lk{opacity:.55}
+.layer.root{font-weight:600}
+.hint{color:var(--mute);padding:10px 12px;margin:0}
+
+/* Properties */
+.sec{border-bottom:1px solid var(--line);padding:12px}
+.sec h3{margin:0 0 10px;font-size:11px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.sec h3 small{font-weight:400;color:var(--mute)}
+.field{display:grid;gap:4px;margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.field label,.lbl{color:var(--mute);font-size:11px}
+.inp{width:100%;min-height:32px;padding:6px 8px;border:1px solid transparent;border-radius:5px;background:var(--ui2);font-size:16px;line-height:1.35}
+@media(min-width:901px){.inp{font-size:12px}}
+.inp:hover{border-color:var(--line)}.inp:focus{border-color:var(--sel);outline:none;background:var(--ui)}
+textarea.inp{resize:vertical;min-height:64px}
+.count{font-size:11px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.count.bad{color:var(--warn)}
+.row{display:flex;align-items:center;gap:8px}
+.sw{display:flex;gap:6px}
+.sw button{width:32px;height:32px;border-radius:6px;border:1px solid var(--line);cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ui),0 0 0 4px var(--sel)}
+.chk{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--sel)}
+.ro{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;color:var(--mute)}
+.ro b{font-weight:500;color:var(--txt)}
+.btn{min-height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--ui);cursor:pointer;font-weight:500}
+.btn:hover{background:var(--ui2)}
+.btn.pri{background:var(--sel);border-color:var(--sel);color:#fff}.btn.pri:hover{background:#0b84db}
+.btn.full{width:100%}
+
+/* Variants */
+.var{margin:8px;border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer;position:relative}
+.var:hover{border-color:var(--sel)}
+.var.on{border-color:var(--sel);background:var(--selbg)}
+.var .vt{font:15px/1.1 "Archivo Black",Impact,sans-serif;text-transform:uppercase;color:var(--txt);margin-right:28px}
+.var .vt mark{background:var(--coral);color:#111;padding:0 3px}
+.var .del{position:absolute;top:6px;right:6px;width:28px;height:28px;border:0;background:none;border-radius:4px;cursor:pointer;color:var(--mute)}
+.var .del:hover{background:var(--ui2);color:var(--txt)}
+.var small{display:block;color:var(--mute);margin-top:6px}
+
+/* ---------- Canvas ---------- */
+.view{position:relative;overflow:hidden;background:var(--canvas);touch-action:none;cursor:default}
+.view.hand{cursor:grab}.view.hand.drag{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.flabel{position:absolute;left:0;top:-22px;color:var(--mute);font-size:12px;white-space:nowrap;transform-origin:0 100%}
+.frame{background:var(--cream);container-type:inline-size;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.ov{position:absolute;pointer-events:none;border:1px solid var(--sel);display:none}
+.ov.hov{border-width:2px}
+.ov.sel i{position:absolute;width:8px;height:8px;background:#fff;border:1px solid var(--sel)}
+.ov.sel i:nth-child(1){left:-5px;top:-5px}.ov.sel i:nth-child(2){right:-5px;top:-5px}
+.ov.sel i:nth-child(3){left:-5px;bottom:-5px}.ov.sel i:nth-child(4){right:-5px;bottom:-5px}
+.ov.sel b{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);background:var(--sel);color:#fff;font-weight:500;font-size:11px;padding:1px 5px;border-radius:3px;white-space:nowrap}
+.ov.sel em{position:absolute;left:-1px;bottom:calc(100% + 4px);font-style:normal;background:var(--sel);color:#fff;font-size:11px;padding:1px 5px;border-radius:3px;white-space:nowrap}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--bar);color:#fff;padding:8px 14px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.keys{position:absolute;left:12px;bottom:12px;color:var(--mute);font-size:11px;background:var(--ui);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.keys kbd{font:inherit;font-weight:600;color:var(--txt)}
+
+/* Export dialog */
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--ui);color:var(--txt);padding:0;width:min(720px,calc(100vw - 32px));max-height:calc(100% - 48px)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px}
+.db{padding:16px;display:grid;gap:14px}
+pre{margin:0;background:var(--ui2);border-radius:8px;padding:12px;overflow:auto;max-height:240px;font:12px/1.5 ui-monospace,Menlo,monospace}
+
+/* ---------- The hero (brand) inside the frame ---------- */
+.site{color:var(--ink);font:18px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;--st:4px;--r:6px}
+.site *{box-sizing:border-box}
+.s-nav{border-bottom:var(--st) solid var(--ink)}
+.s-navin{max-width:1240px;margin:0 auto;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.s-logo svg{height:76px;width:auto;display:block}
+.s-links{display:flex;align-items:center;gap:32px;list-style:none;margin:0;padding:0;font-weight:700}
+.s-btn{display:inline-flex;align-items:center;gap:12px;font:18px/1.2 "Archivo Black","Arial Black",sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:16px 26px;border:var(--st) solid var(--ink);border-radius:var(--r);box-shadow:6px 6px 0 var(--ink);color:var(--ink);background:var(--cream);text-decoration:none}
+.s-btn svg{width:22px;height:22px}
+.s-links .s-btn{font-size:15px;padding:10px 18px;box-shadow:4px 4px 0 var(--ink)}
+.s-hero{max-width:1240px;margin:0 auto;padding:64px 32px 112px;display:grid;grid-template-columns:1.3fr 1fr;gap:64px;align-items:center}
+.s-eyebrow{display:inline-block;background:var(--yellow);border:var(--st) solid var(--ink);border-radius:var(--r);font:14px/1.4 "Archivo Black","Arial Black",sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:6px 14px;margin-bottom:28px}
+.s-h1{font:70px/1.06 "Archivo Black","Arial Black",sans-serif;text-transform:uppercase;letter-spacing:-.01em;margin:0 0 28px}
+.s-h1 .mk{border:var(--st) solid var(--ink);border-radius:var(--r);padding:0 .14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;white-space:nowrap}
+.s-lede{font-size:21px;max-width:36ch;margin:0 0 36px}
+.s-ctas{display:flex;flex-wrap:wrap;gap:20px;margin-bottom:44px}
+.s-facts{display:flex;flex-wrap:wrap;gap:12px 28px;list-style:none;margin:0;padding:0;font-weight:700;font-size:16px}
+.s-facts li{display:flex;align-items:center;gap:10px}
+.s-facts li::before{content:"";width:14px;height:14px;background:var(--purple);border:3px solid var(--ink);border-radius:2px}
+.s-vis{position:relative;padding-top:48px}
+.s-card{border:var(--st) solid var(--ink);border-radius:var(--r);box-shadow:8px 8px 0 var(--ink);background:var(--cream)}
+.s-panel{background:var(--purple);padding:48px 36px 40px}
+.s-q{padding:28px}
+.s-meta{display:flex;justify-content:space-between;font:13px/1.4 "Archivo Black",sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.s-prog{height:18px;border:var(--st) solid var(--ink);border-radius:var(--r);overflow:hidden;margin-bottom:26px}
+.s-prog span{display:block;height:100%;width:25%;background:var(--yellow);border-right:var(--st) solid var(--ink)}
+.s-qt{font:26px/1.15 "Archivo Black",sans-serif;margin:0 0 22px}
+.s-opt{display:flex;align-items:center;gap:14px;padding:12px 14px;border:var(--st) solid var(--ink);border-radius:var(--r);font-weight:600;margin-top:12px}
+.s-opt b{display:grid;place-items:center;width:32px;height:32px;border:var(--st) solid var(--ink);border-radius:4px;font:14px "Archivo Black",sans-serif}
+.s-opt.on{background:var(--yellow);box-shadow:4px 4px 0 var(--ink);transform:translate(-2px,-2px)}
+.s-opt.on b{background:var(--ink);color:var(--yellow)}
+.s-badge{position:absolute;top:0;right:28px;width:116px}
+.s-badge svg{width:100%;height:auto;display:block}
+.s-sticker{position:absolute;left:-28px;bottom:-40px;background:var(--yellow);max-width:260px;padding:14px 18px;transform:rotate(-3deg);font-size:15px;line-height:1.35}
+.s-sticker strong{display:block;font:13px "Archivo Black",sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+[data-layer][contenteditable]{outline:none;cursor:text}
+@container (max-width:960px){
+  .s-hero{grid-template-columns:1fr;gap:56px;padding:48px 24px 96px}
+  .s-navin{padding:14px 24px}.s-links li:not(:last-child){display:none}.s-logo svg{height:52px}
+  .s-sticker{left:12px}
+}
+@container (max-width:480px){
+  .s-panel{padding:40px 18px 32px}.s-q{padding:20px}.s-qt{font-size:22px}.s-lede{font-size:19px}
+  .s-btn{width:100%;justify-content:center;font-size:16px}.s-eyebrow{font-size:12px;letter-spacing:.1em}
+  .s-h1{font-size:40px}.s-h1 .mk{white-space:normal}.s-badge{width:92px;right:16px}
+}
+
+/* ---------- Narrow screens: stack the editor ---------- */
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 60vh auto auto;height:auto}
+  .top{flex-wrap:wrap;padding:4px 8px;gap:2px}
+  .fname{order:-1;flex-basis:100%;padding:6px 0}
+  .left{border:0;border-top:1px solid var(--line);order:3}.right{border:0;order:2}
+  .keys{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top" role="toolbar" aria-label="Tools">
+    <button class="tb" id="t-move" aria-pressed="true" title="Move (V)" aria-label="Move tool"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg></button>
+    <button class="tb" id="t-text" aria-pressed="false" title="Text (T)" aria-label="Text tool"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M9 19h6"/></svg></button>
+    <button class="tb" id="t-hand" aria-pressed="false" title="Hand (H)" aria-label="Hand tool"><svg viewBox="0 0 24 24"><path d="M8 13V6.5a1.5 1.5 0 013 0V12m0-6.5V4.5a1.5 1.5 0 013 0V12m0-6a1.5 1.5 0 013 0v7c0 4-2.5 7-6.5 7S6 18 5 15.5L3.6 12a1.5 1.5 0 012.7-1.2L8 13"/></svg></button>
+    <span class="sep"></span>
+    <button class="tb" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button class="tb" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg></button>
+    <div class="fname">Hero <span>/ The Joshua and Caleb Project</span></div>
+    <div class="seg" role="group" aria-label="Frame">
+      <button class="tb" id="f-desk" aria-pressed="true">Desktop</button>
+      <button class="tb" id="f-mob" aria-pressed="false">Mobile</button>
+    </div>
+    <span class="sep"></span>
+    <button class="tb" id="zout" title="Zoom out (-)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button class="tb zoom" id="zfit" title="Zoom to fit (Shift+1)">100%</button>
+    <button class="tb" id="zin" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+    <span class="sep"></span>
+    <button class="tb share" id="export">Export</button>
+  </header>
+
+  <aside class="panel left" aria-label="Layers and variants">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-layers" aria-selected="true">Layers</button>
+      <button class="tab" role="tab" id="tab-vars" aria-selected="false">Headline variants</button>
+    </div>
+    <div id="pane-layers"><ul class="layers" id="layers"></ul></div>
+    <div id="pane-vars" hidden>
+      <p class="hint">Click a variant to swap it into the headline. The first four are sample ideas.</p>
+      <div id="vars"></div>
+      <div style="padding:8px"><button class="btn full" id="savevar">+ Save current headline as variant</button></div>
+    </div>
+  </aside>
+
+  <main class="view" id="view" aria-label="Canvas">
+    <div class="world" id="world">
+      <div class="flabel" id="flabel">Desktop — 1440</div>
+      <div class="frame" id="frame"><div class="site" id="site"></div></div>
+    </div>
+    <div class="ov hov" id="hov"></div>
+    <div class="ov sel" id="sel"><i></i><i></i><i></i><i></i><em></em><b></b></div>
+    <div class="keys">Double-click text to edit · <kbd>Space</kbd>+drag to pan · <kbd>Ctrl</kbd>+scroll to zoom</div>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+
+  <aside class="panel right" aria-label="Properties">
+    <div class="tabs"><span class="tab" aria-selected="true">Design</span></div>
+    <div id="props"></div>
+  </aside>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <div class="dh"><span id="dlg-t">Export hero copy</span><button class="btn" id="dlg-x">Close</button></div>
+  <div class="db">
+    <div class="row" style="justify-content:space-between"><span class="lbl">HTML for the copy column (paste into hero/index.html)</span><button class="btn pri" id="cp-html">Copy HTML</button></div>
+    <pre id="out-html"></pre>
+    <div class="row" style="justify-content:space-between"><span class="lbl">Content as JSON (send to Claude to apply)</span><button class="btn" id="cp-json">Copy JSON</button></div>
+    <pre id="out-json"></pre>
+    <button class="btn" id="reset">Reset everything to the original hero</button>
+  </div>
+</dialog>
+
+<template id="logo-h">{{LOGO_H}}</template>
+<template id="logo-i">{{ICON}}</template>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'jcp-hero-editor-v1';
+const COLORS = {coral:'#FF6B4A', yellow:'#FFD23F', purple:'#6C5CE7', cream:'#FFF4D6'};
+
+const ORIGINAL = {
+  eyebrow: 'Faith questionnaires · Online',
+  headline: [{t:'Go in.',hl:false},{t:'Look closely.',hl:false},{t:'Report back.',hl:true}],
+  hlColor: 'coral',
+  sub: 'Short, honest questionnaires that help you reflect on what you believe, and why it matters to you.',
+  cta: {label:'Start a questionnaire', href:'#', arrow:true, fill:'coral'},
+  cta2: {label:'How it works', href:'#', show:true},
+  facts: ['12 questions','About 5 minutes','No sign-up needed'],
+  variants: [
+    {id:'v0', lines:[{t:'Go in.',hl:false},{t:'Look closely.',hl:false},{t:'Report back.',hl:true}]},
+    {id:'v1', lines:[{t:'What do you',hl:false},{t:'really believe?',hl:true}]},
+    {id:'v2', lines:[{t:'Faith, examined',hl:false},{t:'honestly.',hl:true}]},
+    {id:'v3', lines:[{t:'Take a closer',hl:false},{t:'look at your faith.',hl:true}]}
+  ]
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+let S = clone(ORIGINAL);
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(clone(ORIGINAL), JSON.parse(raw)); } catch (e) {}
+
+const LAYERS = [
+  {id:'frame', name:'Hero', icon:'frame', d:0},
+  {id:'nav', name:'Navigation', icon:'comp', d:1, locked:true},
+  {id:'eyebrow', name:'Eyebrow', icon:'text', d:1},
+  {id:'headline', name:'Headline', icon:'text', d:1},
+  {id:'sub', name:'Sub-headline', icon:'text', d:1},
+  {id:'cta', name:'CTA — primary', icon:'comp', d:1},
+  {id:'cta2', name:'CTA — secondary', icon:'comp', d:1},
+  {id:'facts', name:'Facts', icon:'group', d:1},
+  {id:'card', name:'Question card', icon:'comp', d:1, locked:true}
+];
+const ICONS = {
+  frame:'<path d="M4 1v14M12 1v14M1 4h14M1 12h14"/>',
+  text:'<path d="M3 3h10M8 3v10M6 13h4"/>',
+  comp:'<path d="M8 1l3 3-3 3-3-3zM8 9l3 3-3 3-3-3zM4 5l3 3-3 3-3-3zM12 5l3 3-3 3-3-3z" transform="scale(.9) translate(1 1)"/>',
+  group:'<rect x="2" y="2" width="12" height="12" rx="1" stroke-dasharray="2 2"/>'
+};
+const TEXT_LAYERS = ['eyebrow','headline','sub','cta','cta2'];
+
+let sel = null, tool = 'move', mode = 'desk', zoom = 1, pan = {x:0,y:0}, editing = null;
+const undoStack = [], redoStack = []; let lastField = '', lastAt = 0;
+
+/* ---------- history + save ---------- */
+function snap(field) {
+  const now = Date.now();
+  if (field && field === lastField && now - lastAt < 900) { lastAt = now; return; }
+  lastField = field || ''; lastAt = now;
+  undoStack.push(JSON.stringify(S)); if (undoStack.length > 100) undoStack.shift();
+  redoStack.length = 0; syncHist();
+}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function change(fn, field) { snap(field); fn(); persist(); renderSite(); renderProps(true); renderVars(); }
+function syncHist() { $('#undo').disabled = !undoStack.length; $('#redo').disabled = !redoStack.length; }
+function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(S)); S = JSON.parse(undoStack.pop()); lastField=''; after(); toast('Undo'); }
+function redo() { if (!redoStack.length) return; undoStack.push(JSON.stringify(S)); S = JSON.parse(redoStack.pop()); lastField=''; after(); toast('Redo'); }
+function after() { persist(); renderSite(); renderProps(); renderVars(); syncHist(); }
+
+/* ---------- the hero ---------- */
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>';
+function h1Html(lines, color) {
+  return lines.map(l => l.hl ? `<span class="mk" style="background:${COLORS[color]}">${esc(l.t)}</span>` : esc(l.t)).join('<br>');
+}
+function renderSite() {
+  if (editing) return;
+  const c = S.cta;
+  $('#site').innerHTML = `
+  <div class="s-nav" data-layer="nav"><div class="s-navin">
+    <span class="s-logo">${$('#logo-h').innerHTML}</span>
+    <ul class="s-links"><li>Questionnaires</li><li>How it works</li><li>About</li><li><span class="s-btn">Sign in</span></li></ul>
+  </div></div>
+  <section class="s-hero">
+    <div>
+      <span class="s-eyebrow" data-layer="eyebrow">${esc(S.eyebrow)}</span>
+      <h1 class="s-h1" data-layer="headline">${h1Html(S.headline, S.hlColor)}</h1>
+      <p class="s-lede" data-layer="sub">${esc(S.sub)}</p>
+      <div class="s-ctas">
+        <span class="s-btn" data-layer="cta" style="background:${COLORS[c.fill]}"><span data-txt>${esc(c.label)}</span>${c.arrow ? arrow : ''}</span>
+        ${S.cta2.show ? `<span class="s-btn" data-layer="cta2"><span data-txt>${esc(S.cta2.label)}</span></span>` : ''}
+      </div>
+      <ul class="s-facts" data-layer="facts">${S.facts.filter(f => f.trim()).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    </div>
+    <div class="s-vis" data-layer="card">
+      <div class="s-badge">${$('#logo-i').innerHTML}</div>
+      <div class="s-panel s-card"><div class="s-q s-card">
+        <div class="s-meta"><span>Question 3 of 12</span><span>25%</span></div>
+        <div class="s-prog"><span></span></div>
+        <p class="s-qt">When life feels uncertain, where do you turn first?</p>
+        ${['Prayer','Scripture','Friends or family','I work it out myself'].map((o,i) => `<div class="s-opt${i===1?' on':''}"><b>${'ABCD'[i]}</b>${o}</div>`).join('')}
+      </div></div>
+      <div class="s-sticker s-card">“…he had another spirit with him, and hath followed me fully.”<strong>Numbers 14:24</strong></div>
+    </div>
+  </section>`;
+  requestAnimationFrame(drawOverlays);
+}
+const layerEl = id => id === 'frame' ? $('#frame') : $(`#site [data-layer="${id}"]`);
+
+/* ---------- layers + variants panels ---------- */
+function renderLayers() {
+  $('#layers').innerHTML = LAYERS.map(l => `<li class="layer${l.id==='frame'?' root':''}${sel===l.id?' on':''}" data-id="${l.id}" style="--d:${l.d}" tabindex="0">
+    <svg viewBox="0 0 16 16">${ICONS[l.icon]}</svg><span class="nm">${l.name}</span>${l.locked ? '<svg class="lk" viewBox="0 0 16 16" aria-label="Locked"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>' : ''}</li>`).join('');
+}
+function sameLines(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function renderVars() {
+  $('#vars').innerHTML = S.variants.map(v => `<div class="var${sameLines(v.lines, S.headline)?' on':''}" data-id="${esc(v.id)}" tabindex="0" role="button">
+    <div class="vt">${v.lines.map(l => l.hl ? `<mark>${esc(l.t)}</mark>` : esc(l.t)).join('<br>')}</div>
+    <small>${v.lines.map(l => l.t).join(' ').length} characters${sameLines(v.lines, S.headline) ? ' · in use' : ''}</small>
+    <button class="del" data-del="${esc(v.id)}" aria-label="Delete variant" title="Delete">✕</button></div>`).join('') || '<p class="hint">No variants yet.</p>';
+}
+
+/* ---------- properties panel ---------- */
+function count(n, max, note) { return `<div class="count${n > max ? ' bad' : ''}"><span>${n} / ${max} characters</span><span>${n > max ? note : ''}</span></div>`; }
+function swatches(key, cur, opts) {
+  return `<div class="sw" role="group">${opts.map(o => `<button data-sw="${key}" data-v="${o}" aria-pressed="${cur===o}" style="background:${COLORS[o]}" title="${o}" aria-label="${o}"></button>`).join('')}</div>`;
+}
+function typo(font, size, extra) {
+  return `<div class="sec"><h3>Typography <small>from the brand</small></h3><div class="ro"><span>Font</span><b>${font}</b><span>Size</span><b>${size}</b>${extra||''}</div></div>`;
+}
+function renderProps(keepFocus) {
+  const p = $('#props');
+  const focus = keepFocus && document.activeElement && p.contains(document.activeElement) ? {id:document.activeElement.id, s:document.activeElement.selectionStart, e:document.activeElement.selectionEnd} : null;
+  let h = '';
+  if (!sel || sel === 'frame') {
+    h = `<div class="sec"><h3>Frame <small>${mode==='desk'?'Desktop 1440':'Mobile 390'}</small></h3>
+      <p class="hint" style="padding:0">Select a layer on the canvas or in the Layers list. Double-click any text on the canvas to type over it.</p></div>
+      <div class="sec"><h3>Copy at a glance</h3><div class="ro">
+      <span>Headline</span><b>${esc(S.headline.map(l=>l.t).join(' '))}</b>
+      <span>Sub</span><b>${esc(S.sub)}</b><span>CTA</span><b>${esc(S.cta.label)}</b></div></div>`;
+  } else if (sel === 'headline') {
+    const txt = S.headline.map(l => l.t).join('\n'), longest = Math.max(...S.headline.map(l => l.t.length));
+    h = `<div class="sec"><h3>Headline <small>H1</small></h3>
+      <div class="field"><label for="p-h1">Text — one line per row</label><textarea class="inp" id="p-h1" rows="4">${esc(txt)}</textarea>
+      ${count(txt.replace(/\n/g,' ').length, 45, 'Long for a headline')}
+      <div class="count${longest > 14 ? ' bad' : ''}"><span>Longest line ${longest} characters</span><span>${longest > 14 ? 'Wraps on phones' : 'Fits on phones'}</span></div></div></div>
+      <div class="sec"><h3>Highlight box</h3>
+      ${S.headline.map((l,i) => `<label class="chk"><input type="checkbox" data-hl="${i}" ${l.hl?'checked':''}>${esc(l.t) || '<em>empty line</em>'}</label>`).join('')}
+      <div class="field" style="margin-top:10px"><span class="lbl">Box fill</span>${swatches('hlColor', S.hlColor, ['coral','yellow','purple'])}</div></div>
+      <div class="sec"><button class="btn full" id="p-savevar">Save as headline variant</button></div>
+      ${typo('Archivo Black', mode==='desk'?'70 px · caps':'40 px · caps', '<span>Line height</span><b>1.06</b>')}`;
+  } else if (sel === 'sub') {
+    h = `<div class="sec"><h3>Sub-headline <small>Paragraph</small></h3>
+      <div class="field"><label for="p-sub">Text</label><textarea class="inp" id="p-sub" rows="5">${esc(S.sub)}</textarea>${count(S.sub.length, 140, 'Keep it to one breath')}</div></div>
+      ${typo('Archivo Regular', mode==='desk'?'21 px':'19 px', '<span>Width</span><b>36 characters max</b>')}`;
+  } else if (sel === 'eyebrow') {
+    h = `<div class="sec"><h3>Eyebrow <small>Label</small></h3>
+      <div class="field"><label for="p-eye">Text</label><input class="inp" id="p-eye" value="${esc(S.eyebrow)}">${count(S.eyebrow.length, 32, 'Wraps on phones')}</div></div>
+      ${typo('Archivo Black', '14 px · caps', '<span>Fill</span><b>Yellow</b>')}`;
+  } else if (sel === 'cta') {
+    h = `<div class="sec"><h3>CTA — primary <small>Button</small></h3>
+      <div class="field"><label for="p-cta">Label</label><input class="inp" id="p-cta" value="${esc(S.cta.label)}">${count(S.cta.label.length, 24, 'Too long for a button')}</div>
+      <div class="field"><label for="p-ctah">Link</label><input class="inp" id="p-ctah" value="${esc(S.cta.href)}" placeholder="/start"></div>
+      <label class="chk"><input type="checkbox" id="p-arrow" ${S.cta.arrow?'checked':''}>Show arrow</label></div>
+      <div class="sec"><h3>Fill</h3>${swatches('ctaFill', S.cta.fill, ['coral','yellow','purple','cream'])}</div>
+      ${typo('Archivo Black', '18 px · caps', '<span>Shadow</span><b>6 px hard, black</b>')}`;
+  } else if (sel === 'cta2') {
+    h = `<div class="sec"><h3>CTA — secondary <small>Button</small></h3>
+      <label class="chk"><input type="checkbox" id="p-show2" ${S.cta2.show?'checked':''}>Show this button</label>
+      <div class="field"><label for="p-cta2">Label</label><input class="inp" id="p-cta2" value="${esc(S.cta2.label)}">${count(S.cta2.label.length, 20, 'Too long for a button')}</div>
+      <div class="field"><label for="p-cta2h">Link</label><input class="inp" id="p-cta2h" value="${esc(S.cta2.href)}"></div></div>`;
+  } else if (sel === 'facts') {
+    h = `<div class="sec"><h3>Facts <small>List</small></h3>${S.facts.map((f,i) => `<div class="field"><label for="p-f${i}">Fact ${i+1}</label><input class="inp" id="p-f${i}" data-fact="${i}" value="${esc(f)}"></div>`).join('')}
+      <p class="hint" style="padding:0">Leave a box empty to hide that fact.</p></div>`;
+  } else {
+    h = `<div class="sec"><h3>${LAYERS.find(l=>l.id===sel).name} <small>Locked</small></h3><p class="hint" style="padding:0">This layer isn't part of the copy you're editing. Ask Claude to change it.</p></div>`;
+  }
+  p.innerHTML = h;
+  if (focus && focus.id) { const el = document.getElementById(focus.id); if (el) { el.focus(); try { el.setSelectionRange(focus.s, focus.e); } catch (e) {} } }
+}
+
+/* ---------- selection + overlays ---------- */
+function select(id) {
+  if (editing) commitEdit();
+  sel = id; renderLayers(); renderProps(); drawOverlays();
+}
+function place(ov, el, show) {
+  if (!el || !show) { ov.style.display = 'none'; return null; }
+  const v = $('#view').getBoundingClientRect(), r = el.getBoundingClientRect();
+  Object.assign(ov.style, {display:'block', left:(r.left - v.left)+'px', top:(r.top - v.top)+'px', width:r.width+'px', height:r.height+'px'});
+  return r;
+}
+let hoverId = null;
+function drawOverlays() {
+  const r = place($('#sel'), sel && layerEl(sel), !!sel);
+  if (r) { $('#sel em').textContent = sel === 'frame' ? '' : LAYERS.find(l=>l.id===sel).name; $('#sel em').style.display = sel === 'frame' ? 'none' : '';
+    $('#sel b').textContent = `${Math.round(r.width/zoom)} × ${Math.round(r.height/zoom)}`; }
+  place($('#hov'), hoverId && layerEl(hoverId), hoverId && hoverId !== sel && !editing);
+}
+
+/* ---------- inline text editing (double-click) ---------- */
+function startEdit(id) {
+  if (!TEXT_LAYERS.includes(id)) return;
+  select(id);
+  const el = layerEl(id); if (!el) return;
+  const target = el.querySelector('[data-txt]') || el;
+  if (id === 'headline') target.innerHTML = S.headline.map(l => esc(l.t)).join('<br>');
+  try { target.contentEditable = 'plaintext-only'; } catch (e) { target.contentEditable = 'true'; }
+  if (target.contentEditable !== 'plaintext-only') target.contentEditable = 'true';
+  editing = {id, el:target};
+  target.focus();
+  const rg = document.createRange(); rg.selectNodeContents(target);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(rg);
+  hoverId = null; drawOverlays();
+}
+function commitEdit() {
+  if (!editing) return;
+  const {id, el} = editing; editing = null;
+  const t = el.innerText.replace(/ /g, ' ');
+  el.removeAttribute('contenteditable');
+  change(() => {
+    if (id === 'headline') {
+      const lines = t.split('\n').map(x => x.trim()).filter(Boolean);
+      S.headline = (lines.length ? lines : ['Headline']).map((x,i) => ({t:x, hl: S.headline[i] ? S.headline[i].hl : false}));
+    } else if (id === 'cta') S.cta.label = t.trim();
+    else if (id === 'cta2') S.cta2.label = t.trim();
+    else S[id] = t.trim();
+  }, 'inline-' + id);
+}
+
+/* ---------- zoom + pan ---------- */
+function frameW() { return mode === 'desk' ? 1440 : 390; }
+function apply() {
+  $('#world').style.transform = `translate(${pan.x}px,${pan.y}px) scale(${zoom})`;
+  $('#flabel').style.transform = `scale(${1/zoom})`;
+  $('#zfit').textContent = Math.round(zoom*100) + '%';
+  drawOverlays();
+}
+function fit() {
+  const v = $('#view'), fw = frameW(), fh = $('#frame').offsetHeight;
+  zoom = Math.max(.05, Math.min(1, (v.clientWidth - 64) / fw, (v.clientHeight - 80) / fh));
+  pan.x = (v.clientWidth - fw * zoom) / 2; pan.y = 44; apply();
+}
+function zoomAt(f, cx, cy) {
+  const nz = Math.max(.05, Math.min(4, zoom * f));
+  pan.x = cx - (cx - pan.x) * nz / zoom; pan.y = cy - (cy - pan.y) * nz / zoom; zoom = nz; apply();
+}
+function setMode(m) {
+  mode = m; $('#frame').style.width = frameW() + 'px';
+  $('#flabel').textContent = m === 'desk' ? 'Desktop — 1440' : 'Mobile — 390';
+  $('#f-desk').setAttribute('aria-pressed', m==='desk'); $('#f-mob').setAttribute('aria-pressed', m==='mob');
+  requestAnimationFrame(() => { fit(); renderProps(); });
+}
+function setTool(t) {
+  tool = t; ['move','text','hand'].forEach(k => $('#t-'+k).setAttribute('aria-pressed', k===t));
+  $('#view').classList.toggle('hand', t === 'hand');
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1400); }
+
+/* ---------- export ---------- */
+function exportHtml() {
+  const h = S.headline.map(l => l.hl ? `<span class="mark"${S.hlColor!=='coral'?` style="background:var(--${S.hlColor})"`:''}>${esc(l.t)}</span>` : esc(l.t)).join('<br>');
+  const c = S.cta, a = c.arrow ? `\n    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>` : '';
+  return `<div class="copy">
+  <span class="eyebrow">${esc(S.eyebrow)}</span>
+  <h1 id="hero-title">${h}</h1>
+  <p class="lede">${esc(S.sub)}</p>
+  <div class="ctas">
+    <a class="btn btn-primary" href="${esc(c.href)}"${c.fill!=='coral'?` style="background:var(--${c.fill})"`:''}>
+    ${esc(c.label)}${a}
+    </a>${S.cta2.show ? `\n    <a class="btn btn-secondary" href="${esc(S.cta2.href)}">${esc(S.cta2.label)}</a>` : ''}
+  </div>
+  <ul class="facts">
+${S.facts.filter(f=>f.trim()).map(f => `    <li>${esc(f)}</li>`).join('\n')}
+  </ul>
+</div>`;
+}
+function openExport() {
+  if (editing) commitEdit();
+  $('#out-html').textContent = exportHtml();
+  const {variants, ...content} = S; $('#out-json').textContent = JSON.stringify(content, null, 2);
+  $('#dlg').showModal();
+}
+async function copy(txt, msg) { try { await navigator.clipboard.writeText(txt); toast(msg); } catch (e) { toast('Copy blocked — select the text and copy it'); } }
+
+/* ---------- events ---------- */
+const view = $('#view');
+let drag = null, space = false;
+view.addEventListener('pointerdown', e => {
+  if (tool === 'hand' || space || e.button === 1) { drag = {x:e.clientX, y:e.clientY, px:pan.x, py:pan.y}; view.classList.add('drag'); view.setPointerCapture(e.pointerId); e.preventDefault(); return; }
+  if (editing && editing.el.contains(e.target)) return;
+  const l = e.target.closest('[data-layer]');
+  const id = l ? l.dataset.layer : (e.target.closest('#frame') ? 'frame' : null);
+  if (editing) commitEdit();
+  select(id);
+  if (tool === 'text' && id && TEXT_LAYERS.includes(id)) { e.preventDefault(); startEdit(id); }
+});
+view.addEventListener('pointermove', e => {
+  if (drag) { pan.x = drag.px + e.clientX - drag.x; pan.y = drag.py + e.clientY - drag.y; apply(); return; }
+  const l = e.target.closest('[data-layer]'); const id = l ? l.dataset.layer : null;
+  if (id !== hoverId) { hoverId = id; drawOverlays(); }
+});
+view.addEventListener('pointerleave', () => { hoverId = null; drawOverlays(); });
+view.addEventListener('pointerup', () => { drag = null; view.classList.remove('drag'); });
+view.addEventListener('dblclick', e => { const l = e.target.closest('[data-layer]'); if (l && !editing) startEdit(l.dataset.layer); });
+view.addEventListener('wheel', e => {
+  e.preventDefault();
+  const v = view.getBoundingClientRect();
+  if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - v.left, e.clientY - v.top);
+  else { pan.x -= e.deltaX; pan.y -= e.deltaY; apply(); }
+}, {passive:false});
+$('#site').addEventListener('keydown', e => {
+  if (!editing) return;
+  if (e.key === 'Escape' || (e.key === 'Enter' && (editing.id !== 'headline' || e.metaKey || e.ctrlKey))) { e.preventDefault(); commitEdit(); }
+});
+$('#site').addEventListener('focusout', () => { if (editing) setTimeout(() => { if (editing && document.activeElement !== editing.el) commitEdit(); }, 0); });
+
+$('#layers').addEventListener('click', e => { const li = e.target.closest('.layer'); if (li) select(li.dataset.id); });
+$('#layers').addEventListener('keydown', e => { if (e.key === 'Enter') { const li = e.target.closest('.layer'); if (li) select(li.dataset.id); } });
+$('#layers').addEventListener('pointerover', e => { const li = e.target.closest('.layer'); hoverId = li ? li.dataset.id : null; drawOverlays(); });
+$('#layers').addEventListener('pointerleave', () => { hoverId = null; drawOverlays(); });
+
+function applyVar(id) { const v = S.variants.find(x => x.id === id); if (v) { change(() => { S.headline = clone(v.lines); }); select('headline'); toast('Headline swapped'); } }
+function saveVar() { if (S.variants.some(v => sameLines(v.lines, S.headline))) { toast('Already saved'); return; } change(() => S.variants.push({id:'v'+Date.now(), lines:clone(S.headline)})); toast('Variant saved'); }
+$('#vars').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'); if (d) { e.stopPropagation(); change(() => { S.variants = S.variants.filter(v => v.id !== d.dataset.del); }); toast('Variant deleted'); return; }
+  const v = e.target.closest('.var'); if (v) applyVar(v.dataset.id);
+});
+$('#vars').addEventListener('keydown', e => { const v = e.target.closest('.var'); if (v && e.key === 'Enter') applyVar(v.dataset.id); });
+$('#savevar').onclick = saveVar;
+
+function showTab(t) {
+  $('#tab-layers').setAttribute('aria-selected', t==='layers'); $('#tab-vars').setAttribute('aria-selected', t==='vars');
+  $('#pane-layers').hidden = t !== 'layers'; $('#pane-vars').hidden = t !== 'vars';
+}
+$('#tab-layers').onclick = () => showTab('layers'); $('#tab-vars').onclick = () => showTab('vars');
+
+const props = $('#props');
+props.addEventListener('input', e => {
+  const t = e.target, v = t.value;
+  if (t.id === 'p-h1') change(() => { const ls = v.split('\n'); S.headline = ls.map((x,i) => ({t:x, hl:S.headline[i] ? S.headline[i].hl : false})); }, t.id);
+  else if (t.id === 'p-sub') change(() => S.sub = v, t.id);
+  else if (t.id === 'p-eye') change(() => S.eyebrow = v, t.id);
+  else if (t.id === 'p-cta') change(() => S.cta.label = v, t.id);
+  else if (t.id === 'p-ctah') change(() => S.cta.href = v, t.id);
+  else if (t.id === 'p-cta2') change(() => S.cta2.label = v, t.id);
+  else if (t.id === 'p-cta2h') change(() => S.cta2.href = v, t.id);
+  else if (t.dataset.fact) change(() => S.facts[+t.dataset.fact] = v, t.id);
+});
+props.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.hl) change(() => S.headline[+t.dataset.hl].hl = t.checked);
+  else if (t.id === 'p-arrow') change(() => S.cta.arrow = t.checked);
+  else if (t.id === 'p-show2') change(() => S.cta2.show = t.checked);
+  else if (t.id === 'p-h1') change(() => { S.headline = S.headline.filter(l => l.t.trim()); if (!S.headline.length) S.headline = [{t:'Headline',hl:false}]; });
+});
+props.addEventListener('click', e => {
+  const b = e.target.closest('[data-sw]');
+  if (b) change(() => { if (b.dataset.sw === 'hlColor') S.hlColor = b.dataset.v; else S.cta.fill = b.dataset.v; });
+  if (e.target.id === 'p-savevar') { saveVar(); showTab('vars'); }
+});
+
+$('#t-move').onclick = () => setTool('move'); $('#t-text').onclick = () => setTool('text'); $('#t-hand').onclick = () => setTool('hand');
+$('#undo').onclick = undo; $('#redo').onclick = redo;
+$('#f-desk').onclick = () => setMode('desk'); $('#f-mob').onclick = () => setMode('mob');
+$('#zin').onclick = () => zoomAt(1.25, view.clientWidth/2, view.clientHeight/2);
+$('#zout').onclick = () => zoomAt(0.8, view.clientWidth/2, view.clientHeight/2);
+$('#zfit').onclick = fit;
+$('#export').onclick = openExport;
+$('#dlg-x').onclick = () => $('#dlg').close();
+$('#cp-html').onclick = () => copy($('#out-html').textContent, 'HTML copied');
+$('#cp-json').onclick = () => copy($('#out-json').textContent, 'JSON copied');
+$('#reset').onclick = () => { change(() => { const v = S.variants; S = clone(ORIGINAL); S.variants = v; }); $('#dlg').close(); toast('Reset to original — undo to go back'); };
+
+const typing = () => { const a = document.activeElement; return editing || (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')); };
+addEventListener('keydown', e => {
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.key.toLowerCase() === 'z' && !typing()) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && e.key.toLowerCase() === 'y' && !typing()) { e.preventDefault(); redo(); return; }
+  if (typing() || $('#dlg').open) return;
+  if (e.key === ' ' && !space) { space = true; view.classList.add('hand'); e.preventDefault(); }
+  else if (e.key === 'v' || e.key === 'V') setTool('move');
+  else if (e.key === 't' || e.key === 'T') setTool('text');
+  else if (e.key === 'h' || e.key === 'H') setTool('hand');
+  else if (e.key === '!' || (e.shiftKey && e.code === 'Digit1')) fit();
+  else if (e.key === ')' || (e.shiftKey && e.code === 'Digit0')) zoomAt(1/zoom, view.clientWidth/2, view.clientHeight/2);
+  else if (e.key === '=' || e.key === '+') zoomAt(1.25, view.clientWidth/2, view.clientHeight/2);
+  else if (e.key === '-') zoomAt(0.8, view.clientWidth/2, view.clientHeight/2);
+  else if (e.key === 'Enter' && sel && TEXT_LAYERS.includes(sel)) { e.preventDefault(); startEdit(sel); }
+  else if (e.key === 'Escape') select(null);
+});
+addEventListener('keyup', e => { if (e.key === ' ') { space = false; view.classList.toggle('hand', tool === 'hand'); } });
+const ro = new ResizeObserver(() => drawOverlays()); ro.observe(view); ro.observe($('#frame'));
+let fitted = false;
+const ro2 = new ResizeObserver(() => { if (!fitted && view.clientWidth) { fitted = true; fit(); } }); ro2.observe(view);
+if (document.fonts) document.fonts.ready.then(() => { drawOverlays(); });
+
+/* boot: open mid-use with the headline selected */
+$('#frame').style.width = frameW() + 'px';
+renderSite(); renderLayers(); renderVars(); syncHist();
+sel = 'headline'; renderLayers(); renderProps();
+requestAnimationFrame(fit);
+}
+</script>
+</body>
+</html>
