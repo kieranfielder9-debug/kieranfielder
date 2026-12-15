@@ -120,6 +120,84 @@
     .eyebrow { font-size: 12px; letter-spacing: .1em; }
     .badge { width: 92px; right: 16px; }
   }
+
+  /* ---------- Questionnaire ---------- */
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  .quiz-band { background: var(--purple); border-top: var(--stroke) solid var(--ink); border-bottom: var(--stroke) solid var(--ink); padding: 96px 32px 128px; }
+  .quiz-head { max-width: 800px; margin: 0 auto 48px; text-align: center; }
+  .quiz-head .eyebrow { margin-bottom: 22px; }
+  .quiz-head h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.04; margin: 0 0 18px; color: var(--cream); text-shadow: 5px 5px 0 var(--ink); }
+  .quiz-head p { margin: 0 auto; max-width: 40ch; font-size: 19px; font-weight: 600; color: var(--ink); }
+
+  .quiz { max-width: 800px; margin: 0 auto; background-color: var(--cream); background-image: var(--paper); border: var(--stroke) solid var(--ink); border-radius: var(--radius); box-shadow: 12px 12px 0 var(--ink); padding: 36px 40px 32px; }
+  .q-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; font-family: var(--font-display); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  .chip { display: inline-block; padding: 4px 10px; border: 3px solid var(--ink); border-radius: 4px; background: var(--yellow); }
+  .segs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin-bottom: 34px; }
+  .segs span { height: 16px; border: 3px solid var(--ink); border-radius: 3px; background: var(--cream); }
+  .segs span.done { background: var(--coral); }
+  .segs span.now { background: var(--yellow); }
+  .q-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(24px, 3vw, 34px); line-height: 1.12; margin: 0 0 10px; }
+  .q-hint { margin: 0 0 24px; font-weight: 600; font-size: 16px; }
+  .q-stage.enter { animation: rise .22s ease-out; }
+  .q-top span { white-space: nowrap; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .opt { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 12px 14px; text-align: left; font: 600 17px/1.3 var(--font-body); color: var(--ink); background: var(--cream); border: var(--stroke) solid var(--ink); border-radius: var(--radius); cursor: pointer; transition: transform .08s ease, box-shadow .08s ease; }
+  .opt:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+  .opt .key { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: var(--stroke) solid var(--ink); border-radius: 4px; font: 14px var(--font-display); background: var(--cream); }
+  .opt.multi .key { border-radius: 4px; }
+  .opt[aria-pressed="true"], .opt[aria-checked="true"] { background: var(--yellow); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+  .opt[aria-pressed="true"] .key, .opt[aria-checked="true"] .key { background: var(--ink); color: var(--yellow); }
+
+  .scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .scale .opt { justify-content: center; min-height: 72px; font: 26px var(--font-display); }
+  .scale-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-weight: 700; font-size: 15px; }
+
+  .q-text { width: 100%; min-height: 140px; padding: 14px 16px; font: 18px/1.5 var(--font-body); color: var(--ink); background: var(--cream); border: var(--stroke) solid var(--ink); border-radius: var(--radius); resize: vertical; }
+  .q-text:focus { outline: none; box-shadow: 6px 6px 0 var(--purple); }
+  .q-count { margin-top: 8px; font-size: 14px; font-weight: 600; text-align: right; }
+
+  .q-nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 36px; padding-top: 28px; border-top: var(--stroke) solid var(--ink); }
+  .q-nav .keys { font-size: 14px; font-weight: 600; text-align: center; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
+  .btn.small { font-size: 15px; padding: 12px 18px; }
+
+  /* Report */
+  .report h3 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(30px, 4vw, 48px); line-height: 1.05; margin: 0 0 8px; }
+  .report h3 .mark { background: var(--coral); border: var(--stroke) solid var(--ink); border-radius: var(--radius); padding: 0 .14em; }
+  .report > p { margin: 0 0 28px; font-weight: 600; }
+  .r-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .r-box { border: var(--stroke) solid var(--ink); border-radius: var(--radius); padding: 18px 20px; background: var(--cream); }
+  .r-box.wide { grid-column: 1 / -1; }
+  .r-box.hot { background: var(--yellow); box-shadow: 6px 6px 0 var(--ink); }
+  .r-box h4 { margin: 0 0 10px; font: 13px var(--font-display); letter-spacing: .12em; text-transform: uppercase; }
+  .r-big { font: 26px/1.15 var(--font-display); margin: 0; }
+  .r-box ul { margin: 0; padding-left: 20px; }
+  .r-box li { margin: 4px 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags span { padding: 4px 10px; border: 3px solid var(--ink); border-radius: 4px; background: var(--cream); font-weight: 700; font-size: 15px; }
+  .r-box.hot .tags span { background: var(--cream); }
+  .muted { font-style: italic; }
+  .r-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 30px; }
+  .r-note { margin: 18px 0 0; font-size: 14px; font-weight: 600; }
+
+  .foot { padding: 36px 32px; }
+  .foot-in { max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-weight: 600; font-size: 15px; }
+  .foot img { height: 56px; display: block; }
+
+  @media (max-width: 720px) {
+    .quiz-band { padding: 64px 16px 88px; }
+    .quiz { padding: 24px 18px 22px; box-shadow: 8px 8px 0 var(--ink); }
+    .opts, .r-grid { grid-template-columns: minmax(0, 1fr); }
+    .scale { gap: 6px; }
+    .scale .opt { min-height: 56px; font-size: 20px; padding: 8px 0; }
+    .segs { gap: 3px; } .segs span { height: 12px; border-width: 2px; }
+    .q-nav .keys { display: none; }
+    .q-nav .btn { width: auto; }
+    .q-top { font-size: 11px; letter-spacing: .08em; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .q-stage.enter { animation: none; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -129,7 +207,7 @@
   <nav class="nav-inner" aria-label="Main">
     <a class="nav-logo" href="#"><img src="../logo/jcp-logo-horizontal-transparent.svg" alt="The Joshua and Caleb Project"></a>
     <ul class="nav-links">
-      <li><a href="#">Questionnaires</a></li>
+      <li><a href="#questionnaire">Questionnaires</a></li>
       <li><a href="#">How it works</a></li>
       <li><a href="#">About</a></li>
       <li><a class="btn btn-secondary" href="#">Sign in</a></li>
@@ -144,7 +222,7 @@
       <h1 id="hero-title">Go in.<br>Look closely.<br><span class="mark">Report back.</span></h1>
       <p class="lede">Short, honest questionnaires that help you reflect on what you believe, and why it matters to you.</p>
       <div class="ctas">
-        <a class="btn btn-primary" href="#">
+        <a class="btn btn-primary" href="#questionnaire">
           Start a questionnaire
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
         </a>
@@ -178,7 +256,181 @@
       </aside>
     </div>
   </section>
+
+  <section class="quiz-band" id="questionnaire" aria-labelledby="quiz-title">
+    <div class="quiz-head">
+      <span class="eyebrow">The questionnaire</span>
+      <h2 id="quiz-title">Twelve questions.<br>One honest report.</h2>
+      <p>Moses sent twelve to look at the land. Take one question at a time and answer as you really are.</p>
+    </div>
+    <div class="quiz" id="quiz" aria-live="polite"></div>
+  </section>
 </main>
 
+<footer class="foot"><div class="foot-in"><img src="../logo/jcp-logo-horizontal-transparent.svg" alt="The Joshua and Caleb Project"><span>Questions about faith, asked honestly.</span></div></footer>
+
+
+<script>
+{
+const QS = [
+  {sec:'Where you are', type:'single', q:'How would you describe where you are with faith right now?', opts:['Exploring it for the first time','Growing steadily','Holding steady','Struggling or unsure','Coming back to it']},
+  {sec:'Where you are', type:'single', q:'When life feels uncertain, where do you turn first?', opts:['Prayer','Scripture','Friends or family','I work it out myself']},
+  {sec:'Where you are', type:'scale', q:'“I feel I can bring my honest doubts to God.”', short:'Bringing honest doubts to God'},
+  {sec:'Rhythms', type:'multi', q:'Which of these are part of a normal week for you?', opts:['Prayer','Reading the Bible','A church service','A small group','Worship music','Serving others','None of these yet']},
+  {sec:'Rhythms', type:'single', q:'How often do you read Scripture?', opts:['Every day','A few times a week','Now and then','Rarely or never']},
+  {sec:'Rhythms', type:'scale', q:'“My faith shapes the decisions I make at work, school or home.”', short:'Faith shaping everyday decisions'},
+  {sec:'People', type:'scale', q:'“I have people I can talk to openly about faith.”', short:'Having people to talk to openly'},
+  {sec:'Questions', type:'multi', q:'Which questions about faith are on your mind at the moment?', opts:['Why there is suffering','Science and faith','Other religions','Prayers that seem unanswered','Being hurt by church','Can I trust the Bible?','My purpose or calling']},
+  {sec:'Questions', type:'scale', q:'“When something in front of me looks too big, I trust God with it.”', short:'Trusting God with things that look too big'},
+  {sec:'Next steps', type:'single', q:'What would help you grow most this year?', opts:['Better daily habits','Deeper friendships and community','Answers to my big questions','A clearer sense of purpose']},
+  {sec:'Next steps', type:'text', q:'Caleb “followed fully”. What would following fully look like for you right now?', optional:true, max:400},
+  {sec:'Next steps', type:'text', q:'In a word or two, how would you describe your faith today?', optional:true, max:40}
+];
+const NEXT = {
+  'Better daily habits':'Pick one small, fixed moment each day (the first coffee, the commute) and spend five minutes in prayer or reading there. Keep it the same for 30 days.',
+  'Deeper friendships and community':'Ask one person you trust to meet once a fortnight to talk honestly about faith. A small group is a good place to find them.',
+  'Answers to my big questions':'Take the question you ticked that matters most to you and look into it properly with someone you trust: a pastor, a friend or a good book.',
+  'A clearer sense of purpose':'Notice where you already serve others and where it gives you life. Write down three of those moments this month and look for the pattern.'
+};
+const KEY = 'jcp-quiz-v1';
+const el = document.getElementById('quiz');
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st = { i: 0, a: {}, done: false }, shown = -1;
+try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+const answered = (q, v) => q.optional || (q.type === 'multi' ? v && v.length : v !== undefined && v !== '');
+const LETTERS = 'ABCDEFGH';
+
+function render(focusFirst) {
+  if (st.done) return renderReport();
+  const q = QS[st.i], v = st.a[st.i];
+  let body = '';
+  if (q.type === 'single' || q.type === 'multi') {
+    const multi = q.type === 'multi';
+    body = `<div class="opts" role="${multi ? 'group' : 'radiogroup'}" aria-labelledby="q-title">${q.opts.map((o, k) => {
+      const on = multi ? (v || []).includes(k) : v === k;
+      return `<button type="button" class="opt${multi ? ' multi' : ''}" data-k="${k}" ${multi ? `aria-pressed="${on}"` : `role="radio" aria-checked="${on}"`}><span class="key">${multi && on ? '✓' : LETTERS[k]}</span>${esc(o)}</button>`;
+    }).join('')}</div>`;
+  } else if (q.type === 'scale') {
+    body = `<div class="scale" role="radiogroup" aria-labelledby="q-title">${[1,2,3,4,5].map(n => `<button type="button" class="opt" role="radio" data-k="${n}" aria-checked="${v === n}" aria-label="${n} of 5">${n}</button>`).join('')}</div>
+      <div class="scale-ends" aria-hidden="true"><span>Strongly disagree</span><span>Strongly agree</span></div>`;
+  } else {
+    body = `<textarea class="q-text" id="q-input" maxlength="${q.max}" aria-labelledby="q-title" placeholder="Write as much or as little as you like">${esc(v || '')}</textarea><div class="q-count"><span id="q-count">${(v || '').length}</span> / ${q.max}</div>`;
+  }
+  const hint = q.type === 'multi' ? 'Choose all that apply.' : q.type === 'scale' ? 'Choose a number from 1 to 5.' : q.optional ? 'Optional. You can skip this one.' : 'Choose one.';
+  const last = st.i === QS.length - 1;
+  el.innerHTML = `
+    <div class="q-top"><span class="chip">${esc(q.sec)}</span><span>Question ${st.i + 1} of ${QS.length}</span></div>
+    <div class="segs" aria-hidden="true">${QS.map((_, k) => `<span class="${k < st.i ? 'done' : k === st.i ? 'now' : ''}"></span>`).join('')}</div>
+    <div class="q-stage${shown !== st.i ? ' enter' : ''}">
+      <h3 class="q-title" id="q-title">${esc(q.q)}</h3>
+      <p class="q-hint">${hint}</p>
+      ${body}
+    </div>
+    <div class="q-nav">
+      <button type="button" class="btn btn-secondary small" id="q-back" ${st.i === 0 ? 'disabled' : ''}>Back</button>
+      <span class="keys">${q.type === 'text' ? 'Press Ctrl + Enter to continue' : `Press ${q.type === 'scale' ? '1–5' : 'A–' + LETTERS[q.opts.length - 1]}, then Enter`}</span>
+      <button type="button" class="btn btn-primary small" id="q-next" ${answered(q, v) ? '' : 'disabled'}>${last ? 'See my report' : (q.optional && !v ? 'Skip' : 'Next')}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>
+    </div>`;
+  shown = st.i;
+  if (focusFirst) { const f = el.querySelector('#q-input, .opt[aria-checked="true"], .opt[aria-pressed="true"], .opt'); if (f) f.focus({ preventScroll: true }); }
+}
+
+function pick(k) {
+  const q = QS[st.i];
+  if (q.type === 'multi') {
+    let v = (st.a[st.i] || []).slice();
+    const none = q.opts.length - 1; // "None of these yet" clears the others, if present
+    const isNone = /^None/.test(q.opts[none]);
+    if (v.includes(k)) v = v.filter(x => x !== k);
+    else { v.push(k); if (isNone) v = k === none ? [none] : v.filter(x => x !== none); }
+    st.a[st.i] = v.sort((a, b) => a - b);
+  } else st.a[st.i] = k;
+  save(); render(false);
+  const b = el.querySelector(`.opt[data-k="${k}"]`); if (b) b.focus({ preventScroll: true });
+}
+function go(d) {
+  const q = QS[st.i];
+  if (d > 0 && !answered(q, st.a[st.i])) return;
+  if (d > 0 && st.i === QS.length - 1) { st.done = true; save(); render(); el.scrollIntoView({ block: 'start' }); return; }
+  st.i = Math.max(0, Math.min(QS.length - 1, st.i + d)); save(); render(true);
+}
+
+function reportText() {
+  const lines = ['My faith report: The Joshua and Caleb Project', ''];
+  QS.forEach((q, k) => {
+    const v = st.a[k];
+    let t = v === undefined || v === '' ? '(skipped)' : q.type === 'multi' ? v.map(x => q.opts[x]).join(', ') || '(none)' : q.type === 'single' ? q.opts[v] : q.type === 'scale' ? v + ' / 5' : v;
+    lines.push(`${k + 1}. ${q.q.replace(/[“”]/g, '"')}\n   ${t}`);
+  });
+  return lines.join('\n');
+}
+function renderReport() {
+  const A = st.a, scales = QS.map((q, k) => ({ q, k })).filter(x => x.q.type === 'scale' && A[x.k] !== undefined);
+  const strong = scales.filter(x => A[x.k] >= 4), grow = scales.filter(x => A[x.k] <= 2);
+  const tags = (k) => (A[k] || []).map(x => `<span>${esc(QS[k].opts[x])}</span>`).join('') || '<em class="muted">Nothing ticked</em>';
+  const list = (xs, none) => xs.length ? `<ul>${xs.map(x => `<li>${esc(x.q.short)} <strong>(${A[x.k]}/5)</strong></li>`).join('')}</ul>` : `<em class="muted">${none}</em>`;
+  const focus = A[9] !== undefined ? QS[9].opts[A[9]] : null;
+  const words = (A[11] || '').trim(), fully = (A[10] || '').trim();
+  el.innerHTML = `
+    <div class="report q-stage enter">
+      <h3 tabindex="-1" id="r-title">Your <span class="mark">report</span></h3>
+      <p>This is what you brought back. It isn't a score: it's a snapshot to pray over, talk through and come back to.</p>
+      <div class="r-grid">
+        <div class="r-box"><h4>Where you are</h4><p class="r-big">${esc(A[0] !== undefined ? QS[0].opts[A[0]] : '—')}</p></div>
+        <div class="r-box"><h4>In your words</h4><p class="r-big">${words ? '“' + esc(words) + '”' : '<em class="muted" style="font:600 17px var(--font-body)">You skipped this one</em>'}</p></div>
+        <div class="r-box"><h4>Your weekly rhythms</h4><div class="tags">${tags(3)}</div></div>
+        <div class="r-box"><h4>Questions you're carrying</h4><div class="tags">${tags(7)}</div></div>
+        <div class="r-box"><h4>Strong ground</h4>${list(strong, 'None of the statements scored 4 or 5 yet.')}</div>
+        <div class="r-box"><h4>Room to grow</h4>${list(grow, 'None of the statements scored 1 or 2.')}</div>
+        ${fully ? `<div class="r-box wide"><h4>Following fully looks like…</h4><p style="margin:0">${esc(fully)}</p></div>` : ''}
+        <div class="r-box wide hot"><h4>A next step${focus ? ': ' + esc(focus.toLowerCase()) : ''}</h4><p style="margin:0">${esc(focus ? NEXT[focus] : 'Choose one thing you noticed in this report and talk it through with someone you trust this week.')}</p></div>
+      </div>
+      <div class="r-actions">
+        <button type="button" class="btn btn-primary small" id="r-copy">Copy my report</button>
+        <button type="button" class="btn btn-secondary small" id="r-edit">Change my answers</button>
+        <button type="button" class="btn btn-secondary small" id="r-restart">Start again</button>
+      </div>
+      <p class="r-note" id="r-note">Your answers are kept only in this browser. They aren't sent anywhere.</p>
+    </div>`;
+  shown = -1;
+  el.querySelector('#r-title').focus({ preventScroll: true });
+}
+
+el.addEventListener('click', e => {
+  const o = e.target.closest('.opt'); if (o) return pick(+o.dataset.k);
+  const id = (e.target.closest('button') || {}).id;
+  if (id === 'q-next') go(1);
+  else if (id === 'q-back') go(-1);
+  else if (id === 'r-restart') { st = { i: 0, a: {}, done: false }; save(); render(true); }
+  else if (id === 'r-edit') { st.done = false; st.i = 0; save(); render(true); }
+  else if (id === 'r-copy') {
+    const n = el.querySelector('#r-note');
+    navigator.clipboard.writeText(reportText()).then(() => { n.textContent = 'Copied. Paste it into a note or a message to someone you trust.'; }, () => { n.textContent = 'Copying was blocked by your browser.'; });
+  }
+});
+el.addEventListener('input', e => {
+  if (e.target.id !== 'q-input') return;
+  st.a[st.i] = e.target.value; save();
+  document.getElementById('q-count').textContent = e.target.value.length;
+  const nx = document.getElementById('q-next'), last = st.i === QS.length - 1;
+  nx.firstChild.textContent = last ? 'See my report' : (e.target.value ? 'Next' : 'Skip');
+});
+el.addEventListener('keydown', e => {
+  if (st.done) return;
+  const q = QS[st.i], inText = e.target.id === 'q-input';
+  if (inText) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(1); } return; }
+  if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); go(1); return; }
+  if (e.key === 'Enter' && e.target.closest('.opt')) { e.preventDefault(); if (answered(q, st.a[st.i])) go(1); return; }
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (q.type === 'scale' && /^[1-5]$/.test(e.key)) { e.preventDefault(); pick(+e.key); }
+  else if (q.opts) { const k = LETTERS.indexOf(e.key.toUpperCase()); if (k > -1 && k < q.opts.length) { e.preventDefault(); pick(k); } }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { /* let the browser move focus */ }
+});
+render(false);
+}
+</script>
 </body>
 </html>
